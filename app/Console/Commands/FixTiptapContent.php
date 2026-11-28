@@ -12,14 +12,17 @@ class FixTiptapContent extends Command
 
     protected $description = 'Re-encode proprement les contenus Tiptap des projets et formations';
 
-    public function handle()
+    public function handle(): int
     {
         $this->fixModel(Project::class, ['content', 'excerpt', 'problematic', 'solution', 'results']);
         $this->fixModel(Formation::class, ['content']);
 
         $this->info('Contenus corrigés.');
+
+        return self::SUCCESS;
     }
 
+    /** @param list<string> $fields */
     private function fixModel(string $modelClass, array $fields): void
     {
         $modelClass::all()->each(function ($record) use ($fields) {

@@ -5,24 +5,26 @@ namespace Database\Factories;
 use App\Models\Formation;
 use App\Models\FormationCategory;
 use App\Models\User;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
+/** @extends Factory<Formation> */
 class FormationFactory extends Factory
 {
     protected $model = Formation::class;
 
     public function definition(): array
     {
-        $start = fake()->optional(0.8)->dateTimeBetween('-1 years', '+6 months');
-        $end = $start ? fake()->optional(0.6)->dateTimeBetween($start, '+6 months') : null;
+        $start = fake()->boolean(80) ? fake()->dateTimeBetween('-1 years', '+6 months') : null;
+        $end = $start !== null && fake()->boolean(60) ? fake()->dateTimeBetween($start, '+6 months') : null;
 
         $title = fake()->unique()->sentence(3);
 
         return [
-            'user_id' => User::inRandomOrder()->first()?->id
+            'user_id' => User::inRandomOrder()->value('id')
                                       ?? User::factory(),
-            'formation_category_id' => FormationCategory::inRandomOrder()->first()?->id
+            'formation_category_id' => FormationCategory::inRandomOrder()->value('id')
                                       ?? FormationCategory::factory(),
             'title' => $title,
             'slug' => Str::slug($title).'-'.fake()->unique()->numerify('##'),
@@ -32,8 +34,8 @@ class FormationFactory extends Factory
             'location' => fake()->city(),                 // Plus de null
             'status' => fake()->randomElement(['planned', 'ongoing', 'completed']),
             'is_active' => true,
-            'start_date' => $start ? $start->format('Y-m-d') : null,
-            'end_date' => $end ? $end->format('Y-m-d') : null,
+            'start_date' => $start?->format('Y-m-d'),
+            'end_date' => $end?->format('Y-m-d'),
             'published_at' => fake()->optional(0.6)->dateTimeBetween('-1 years', 'now'),
             'meta' => $this->generateMeta($start, $end),
             'sort_order' => fake()->numberBetween(1, 200),
@@ -41,6 +43,7 @@ class FormationFactory extends Factory
     }
 
     // Contenu riche structuré (Tiptap)
+    /** @return array<string, mixed> */
     private function generateContent(): array
     {
         $nodes = [];
@@ -140,7 +143,8 @@ class FormationFactory extends Factory
     }
 
     // Méta structurée
-    private function generateMeta($start, $end): array
+    /** @return array<string, mixed> */
+    private function generateMeta(?DateTimeInterface $start, ?DateTimeInterface $end): array
     {
         $dureeHeures = ($start && $end) ? fake()->numberBetween(7, 70) : null;
         $niveaux = ['Débutant', 'Intermédiaire', 'Avancé', 'Tous niveaux'];

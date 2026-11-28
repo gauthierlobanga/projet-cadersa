@@ -3,12 +3,17 @@
 namespace App\Models;
 
 use App\Traits\HasComments;
+use Carbon\Carbon;
+use Database\Factories\FormationFactory;
 use Filament\Forms\Components\RichEditor\Models\Concerns\InteractsWithRichContent;
 use Filament\Forms\Components\RichEditor\Models\Contracts\HasRichContent;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Laravel\Scout\Searchable;
@@ -23,10 +28,19 @@ use Spatie\Sitemap\Contracts\Sitemapable;
 use Spatie\Sitemap\Tags\Url;
 use Spatie\Tags\HasTags;
 
+/**
+ * @property Carbon|null $start_date
+ * @property Carbon|null $end_date
+ * @property Carbon|null $published_at
+ */
 class Formation extends Model implements Feedable, HasMedia, HasRichContent, Sitemapable
 {
     use HasComments, HasUuids;
-    use HasFactory, HasTags, InteractsWithMedia, Searchable, SoftDeletes;
+
+    /** @use HasFactory<FormationFactory> */
+    use HasFactory;
+
+    use HasTags, InteractsWithMedia, Searchable, SoftDeletes;
     use InteractsWithRichContent;
 
     /**
@@ -112,20 +126,25 @@ class Formation extends Model implements Feedable, HasMedia, HasRichContent, Sit
      */
     public function toFeedItem(): FeedItem
     {
+        $author = $this->getRelationValue('user');
+        $authorName = $author instanceof User ? $author->name : 'CADERSA';
+        $authorEmail = $author instanceof User ? $author->email : 'cadersa.asbl@gmail.com';
+
         return FeedItem::create()
             ->id($this->id)
             ->title($this->title)
             ->summary($this->getPlainTextContent(200) ?: $this->title)
             ->updated($this->updated_at)
             ->link(route('formations.show', $this->slug)) // Votre route de détail
-            ->authorName($this->user?->name ?? 'CADERSA')
-            ->authorEmail($this->user?->email ?? 'cadersa.asbl@gmail.com');
+            ->authorName($authorName)
+            ->authorEmail($authorEmail);
     }
 
     /**
      * Méthode statique qui retourne les éléments du flux.
      */
-    public static function getFeedItems()
+    /** @return EloquentCollection<int, Formation> */
+    public static function getFeedItems(): EloquentCollection
     {
         return self::published()
             ->latest('published_at')
@@ -133,6 +152,7 @@ class Formation extends Model implements Feedable, HasMedia, HasRichContent, Sit
             ->get();
     }
 
+    /** @return Url|string|array<string, mixed> */
     public function toSitemapTag(): Url|string|array
     {
         return Url::create(route('formations.show', $this->slug))
@@ -162,26 +182,42 @@ class Formation extends Model implements Feedable, HasMedia, HasRichContent, Sit
     // --------------------------------------------------------------
     // Scopes
     // --------------------------------------------------------------
-    public function scopeActive($query)
+    /**
+     * @param  Builder<Formation>  $query
+     * @return Builder<Formation>
+     */
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
 
-    public function scopePublished($query)
+    /**
+     * @param  Builder<Formation>  $query
+     * @return Builder<Formation>
+     */
+    public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_active', true)
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now());
     }
 
-    public function scopeUpcoming($query)
+    /**
+     * @param  Builder<Formation>  $query
+     * @return Builder<Formation>
+     */
+    public function scopeUpcoming(Builder $query): Builder
     {
         return $query->where('status', 'planned')
             ->where('is_active', true)
             ->where('start_date', '>', now());
     }
 
-    public function scopeOngoing($query)
+    /**
+     * @param  Builder<Formation>  $query
+     * @return Builder<Formation>
+     */
+    public function scopeOngoing(Builder $query): Builder
     {
         return $query->where('status', 'ongoing')
             ->where('is_active', true)
@@ -192,7 +228,11 @@ class Formation extends Model implements Feedable, HasMedia, HasRichContent, Sit
             });
     }
 
-    public function scopeCompleted($query)
+    /**
+     * @param  Builder<Formation>  $query
+     * @return Builder<Formation>
+     */
+    public function scopeCompleted(Builder $query): Builder
     {
         return $query->where('status', 'completed')
             ->where('is_active', true)
@@ -200,7 +240,11 @@ class Formation extends Model implements Feedable, HasMedia, HasRichContent, Sit
             ->where('end_date', '<', now());
     }
 
-    public function scopeForCategory($query, $categoryId)
+    /**
+     * @param  Builder<Formation>  $query
+     * @return Builder<Formation>
+     */
+    public function scopeForCategory(Builder $query, string|int $categoryId): Builder
     {
         return $query->where('formation_category_id', $categoryId);
     }
@@ -208,12 +252,14 @@ class Formation extends Model implements Feedable, HasMedia, HasRichContent, Sit
     // --------------------------------------------------------------
     // Relations
     // --------------------------------------------------------------
-    public function category()
+    /** @return BelongsTo<FormationCategory, $this> */
+    public function category(): BelongsTo
     {
         return $this->belongsTo(FormationCategory::class, 'formation_category_id');
     }
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
@@ -243,31 +289,31 @@ class Formation extends Model implements Feedable, HasMedia, HasRichContent, Sit
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('thumb')
+            ->performOnCollections('cover', 'gallery')
             ->width(150)
             ->height(150)
             ->fit(Fit::Crop, 150, 150)
             ->format('webp')
             ->quality(85)
-            ->sharpen(10)
-            ->performOnCollections('cover', 'gallery');
+            ->sharpen(10);
 
         $this->addMediaConversion('card')
+            ->performOnCollections('cover', 'gallery')
             ->width(400)
             ->height(300)
             ->fit(Fit::Crop, 400, 300)
             ->format('webp')
             ->quality(90)
-            ->sharpen(10)
-            ->performOnCollections('cover', 'gallery');
+            ->sharpen(10);
 
         $this->addMediaConversion('large')
+            ->performOnCollections('cover', 'gallery')
             ->width(1200)
             ->height(800)
             ->fit(Fit::Contain, 1200, 800)
             ->format('webp')
             ->quality(90)
-            ->sharpen(10)
-            ->performOnCollections('cover', 'gallery');
+            ->sharpen(10);
     }
 
     /**
@@ -283,25 +329,32 @@ class Formation extends Model implements Feedable, HasMedia, HasRichContent, Sit
     // --------------------------------------------------------------
     // Accesseurs
     // --------------------------------------------------------------
+    /** @return Attribute<non-falsy-string|null, never> */
     public function coverUrl(): Attribute
     {
         return Attribute::get(fn () => $this->getFirstMediaUrl('cover', 'card') ?: null);
     }
 
+    /** @return Attribute<non-falsy-string|null, never> */
     public function thumbUrl(): Attribute
     {
         return Attribute::get(fn () => $this->getFirstMediaUrl('cover', 'thumb') ?: null);
     }
 
+    /** @return Attribute<non-falsy-string|null, never> */
     public function largeUrl(): Attribute
     {
         return Attribute::get(fn () => $this->getFirstMediaUrl('cover', 'large') ?: null);
     }
 
+    /** @return Attribute<array<int, string>, never> */
     public function galleryUrls(): Attribute
     {
         return Attribute::get(function () {
-            return $this->getMedia('gallery')->map(fn ($media) => $media->getUrl('card'))->toArray();
+            return $this->getMedia('gallery')
+                ->map(fn (Media $media): string => $media->getUrl('card'))
+                ->values()
+                ->all();
         });
     }
 
@@ -332,7 +385,7 @@ class Formation extends Model implements Feedable, HasMedia, HasRichContent, Sit
         return Str::limit($text, $limit);
     }
 
-    public function setContentAttribute($value): void
+    public function setContentAttribute(mixed $value): void
     {
         if (is_null($value) || $value === '') {
             $value = ['type' => 'doc', 'content' => []];
@@ -346,7 +399,7 @@ class Formation extends Model implements Feedable, HasMedia, HasRichContent, Sit
         $this->attributes['content'] = json_encode($value);
     }
 
-    public function setExcerptAttribute($value): void
+    public function setExcerptAttribute(mixed $value): void
     {
         if (is_null($value) || $value === '') {
             $value = ['type' => 'doc', 'content' => []];
@@ -360,6 +413,7 @@ class Formation extends Model implements Feedable, HasMedia, HasRichContent, Sit
         $this->attributes['excerpt'] = json_encode($value);
     }
 
+    /** @return Attribute<non-falsy-string|null, never> */
     public function duration(): Attribute
     {
         return Attribute::get(function () {
@@ -372,15 +426,18 @@ class Formation extends Model implements Feedable, HasMedia, HasRichContent, Sit
         });
     }
 
+    /** @param array<string, mixed> $node */
     private function extractTextFromTiptap(array $node): string
     {
         $text = '';
         if (isset($node['text'])) {
             $text .= $node['text'];
         }
-        if (isset($node['content'])) {
+        if (isset($node['content']) && is_array($node['content'])) {
             foreach ($node['content'] as $child) {
-                $text .= $this->extractTextFromTiptap($child);
+                if (is_array($child)) {
+                    $text .= $this->extractTextFromTiptap($child);
+                }
             }
         }
 

@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Database\Factories\ContactReplyFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ContactReply extends Model
 {
+    /** @use HasFactory<ContactReplyFactory> */
     use HasFactory;
 
     public const STATUS_SENDING = 'sending';
@@ -34,11 +36,13 @@ class ContactReply extends Model
         ];
     }
 
+    /** @return BelongsTo<Contact, $this> */
     public function contact(): BelongsTo
     {
         return $this->belongsTo(Contact::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

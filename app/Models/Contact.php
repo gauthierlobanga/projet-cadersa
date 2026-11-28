@@ -176,6 +176,7 @@ class Contact extends Model
         return $this->belongsTo(User::class, 'repondu_par');
     }
 
+    /** @return HasMany<ContactReply, $this> */
     public function replies(): HasMany
     {
         return $this->hasMany(ContactReply::class)->with('user')->latest();

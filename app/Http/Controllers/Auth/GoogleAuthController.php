@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\SiteAnalyticsTracker;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as SocialiteUser;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Throwable;
 
 class GoogleAuthController extends Controller
@@ -39,8 +41,9 @@ class GoogleAuthController extends Controller
         }
 
         $email = mb_strtolower(trim((string) $googleUser->getEmail()));
+        $googleUserData = $googleUser instanceof SocialiteUser ? $googleUser->getRaw() : [];
         $googleEmailIsVerified = filter_var(
-            $googleUser->getRaw()['email_verified'] ?? $googleUser->getRaw()['verified_email'] ?? false,
+            $googleUserData['email_verified'] ?? $googleUserData['verified_email'] ?? false,
             FILTER_VALIDATE_BOOLEAN,
         );
 
@@ -57,14 +60,14 @@ class GoogleAuthController extends Controller
             $user->name = $googleUser->getName() ?: $googleUser->getNickname() ?: $email;
             $user->email = $email;
             $user->password = Str::random(64);
-            $user->email_verified_at = now();
+            $user->email_verified_at = Carbon::now();
             $user->email_verified = true;
             $user->save();
 
             app(SiteAnalyticsTracker::class)->completeConversion('registration', $request);
         } elseif (! $user->hasVerifiedEmail()) {
             $user->forceFill([
-                'email_verified_at' => now(),
+                'email_verified_at' => Carbon::now(),
                 'email_verified' => true,
             ])->save();
         }

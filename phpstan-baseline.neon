@@ -1135,55 +1135,7 @@ parameters:
 			path: app/Models/Contact.php
 
 		-
-			message: '#^Method App\\Models\\Contact\:\:scopeEnAttente\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Contact.php
-
-		-
-			message: '#^Method App\\Models\\Contact\:\:scopeEnAttente\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Contact.php
-
-		-
-			message: '#^Method App\\Models\\Contact\:\:scopeNonTraites\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Contact.php
-
-		-
-			message: '#^Method App\\Models\\Contact\:\:scopeNonTraites\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Contact.php
-
-		-
-			message: '#^Method App\\Models\\Contact\:\:scopeParCategorie\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Contact.php
-
-		-
 			message: '#^Method App\\Models\\Contact\:\:scopeParCategorie\(\) has parameter \$categorie with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Contact.php
-
-		-
-			message: '#^Method App\\Models\\Contact\:\:scopeParCategorie\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Contact.php
-
-		-
-			message: '#^Method App\\Models\\Contact\:\:scopeUrgents\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Contact.php
-
-		-
-			message: '#^Method App\\Models\\Contact\:\:scopeUrgents\(\) has parameter \$query with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: app/Models/Contact.php
@@ -1207,30 +1159,6 @@ parameters:
 			path: app/Models/Faq.php
 
 		-
-			message: '#^Method App\\Models\\Faq\:\:scopeActive\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Faq.php
-
-		-
-			message: '#^Method App\\Models\\Faq\:\:scopeActive\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Faq.php
-
-		-
-			message: '#^Method App\\Models\\Faq\:\:scopeOrdered\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Faq.php
-
-		-
-			message: '#^Method App\\Models\\Faq\:\:scopeOrdered\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Faq.php
-
-		-
 			message: '#^Class App\\Models\\Newsletter uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
 			count: 1
@@ -1245,42 +1173,6 @@ parameters:
 		-
 			message: '#^Method App\\Models\\Newsletter\:\:getPreferencesCategoriesAttribute\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Models/Newsletter.php
-
-		-
-			message: '#^Method App\\Models\\Newsletter\:\:scopeActifs\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Newsletter.php
-
-		-
-			message: '#^Method App\\Models\\Newsletter\:\:scopeActifs\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Newsletter.php
-
-		-
-			message: '#^Method App\\Models\\Newsletter\:\:scopeInactifs\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Newsletter.php
-
-		-
-			message: '#^Method App\\Models\\Newsletter\:\:scopeInactifs\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Newsletter.php
-
-		-
-			message: '#^Method App\\Models\\Newsletter\:\:scopeParSource\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Newsletter.php
-
-		-
-			message: '#^Method App\\Models\\Newsletter\:\:scopeParSource\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: app/Models/Newsletter.php
 
@@ -1339,43 +1231,7 @@ parameters:
 			path: app/Models/NewsletterCampaign.php
 
 		-
-			message: '#^Method App\\Models\\NewsletterCampaign\:\:scopeABientot\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/NewsletterCampaign.php
-
-		-
 			message: '#^Method App\\Models\\NewsletterCampaign\:\:scopeABientot\(\) has parameter \$hours with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/NewsletterCampaign.php
-
-		-
-			message: '#^Method App\\Models\\NewsletterCampaign\:\:scopeABientot\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/NewsletterCampaign.php
-
-		-
-			message: '#^Method App\\Models\\NewsletterCampaign\:\:scopeEnvoyes\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/NewsletterCampaign.php
-
-		-
-			message: '#^Method App\\Models\\NewsletterCampaign\:\:scopeEnvoyes\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/NewsletterCampaign.php
-
-		-
-			message: '#^Method App\\Models\\NewsletterCampaign\:\:scopeProgrammes\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/NewsletterCampaign.php
-
-		-
-			message: '#^Method App\\Models\\NewsletterCampaign\:\:scopeProgrammes\(\) has parameter \$query with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: app/Models/NewsletterCampaign.php
@@ -1435,56 +1291,8 @@ parameters:
 			path: app/Models/NewsletterSend.php
 
 		-
-			message: '#^Method App\\Models\\NewsletterSend\:\:scopeCliques\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/NewsletterSend.php
-
-		-
-			message: '#^Method App\\Models\\NewsletterSend\:\:scopeCliques\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/NewsletterSend.php
-
-		-
-			message: '#^Method App\\Models\\NewsletterSend\:\:scopeOuverts\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/NewsletterSend.php
-
-		-
-			message: '#^Method App\\Models\\NewsletterSend\:\:scopeOuverts\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/NewsletterSend.php
-
-		-
 			message: '#^Method App\\Models\\Notification\:\:notifiable\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\MorphTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Models/Notification.php
-
-		-
-			message: '#^Method App\\Models\\Notification\:\:scopeNonEnvoyees\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Notification.php
-
-		-
-			message: '#^Method App\\Models\\Notification\:\:scopeNonEnvoyees\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Notification.php
-
-		-
-			message: '#^Method App\\Models\\Notification\:\:scopePourUtilisateur\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Notification.php
-
-		-
-			message: '#^Method App\\Models\\Notification\:\:scopePourUtilisateur\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: app/Models/Notification.php
 
@@ -1497,30 +1305,6 @@ parameters:
 		-
 			message: '#^Class App\\Models\\Partner uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Models/Partner.php
-
-		-
-			message: '#^Method App\\Models\\Partner\:\:scopeActive\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Partner.php
-
-		-
-			message: '#^Method App\\Models\\Partner\:\:scopeActive\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Partner.php
-
-		-
-			message: '#^Method App\\Models\\Partner\:\:scopeOrdered\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Partner.php
-
-		-
-			message: '#^Method App\\Models\\Partner\:\:scopeOrdered\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: app/Models/Partner.php
 
@@ -1555,27 +1339,9 @@ parameters:
 			path: app/Models/Post.php
 
 		-
-			message: '#^Call to an undefined method Spatie\\Image\\Drivers\\ImageDriver\:\:nonQueued\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Models/Post.php
-
-		-
 			message: '#^Call to an undefined method Spatie\\Image\\Drivers\\ImageDriver\:\:withResponsiveImages\(\)\.$#'
 			identifier: method.notFound
 			count: 5
-			path: app/Models/Post.php
-
-		-
-			message: '#^Cannot call method isFuture\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Models/Post.php
-
-		-
-			message: '#^Cannot call method isPast\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
 			path: app/Models/Post.php
 
 
@@ -1592,18 +1358,6 @@ parameters:
 			path: app/Models/Post.php
 
 		-
-			message: '#^Method App\\Models\\Post\:\:allComments\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\MorphMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:approvedComments\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\MorphMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Post.php
-
-		-
 			message: '#^Method App\\Models\\Post\:\:bookmarkedBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
 			identifier: missingType.generics
 			count: 1
@@ -1611,12 +1365,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Models\\Post\:\:categories\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:comments\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\MorphMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/Post.php
@@ -1718,162 +1466,6 @@ parameters:
 			path: app/Models/Post.php
 
 		-
-			message: '#^Method App\\Models\\Post\:\:scopeBetweenDates\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeBetweenDates\(\) has parameter \$end with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeBetweenDates\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeBetweenDates\(\) has parameter \$start with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeByCategory\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeByCategory\(\) has parameter \$categoryId with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeByCategory\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeByUser\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeByUser\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeByUser\(\) has parameter \$userId with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeDraft\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeDraft\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeExpired\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeExpired\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopePinned\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopePinned\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopePopular\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopePopular\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopePublished\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopePublished\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeRecent\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeRecent\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeScheduled\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeScheduled\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeSearch\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Post.php
-
-		-
-			message: '#^Method App\\Models\\Post\:\:scopeSearch\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Post.php
-
-		-
 			message: '#^Method App\\Models\\Post\:\:setContentAttribute\(\) has parameter \$value with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -1924,18 +1516,6 @@ parameters:
 		-
 			message: '#^Method App\\Models\\PostBookMark\:\:post\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Models/PostBookMark.php
-
-		-
-			message: '#^Method App\\Models\\PostBookMark\:\:scopeForUser\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/PostBookMark.php
-
-		-
-			message: '#^Method App\\Models\\PostBookMark\:\:scopeForUser\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: app/Models/PostBookMark.php
 
@@ -2012,78 +1592,6 @@ parameters:
 			path: app/Models/PostCategory.php
 
 		-
-			message: '#^Method App\\Models\\PostCategory\:\:scopeActifs\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/PostCategory.php
-
-		-
-			message: '#^Method App\\Models\\PostCategory\:\:scopeActifs\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/PostCategory.php
-
-		-
-			message: '#^Method App\\Models\\PostCategory\:\:scopeEnfants\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/PostCategory.php
-
-		-
-			message: '#^Method App\\Models\\PostCategory\:\:scopeEnfants\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/PostCategory.php
-
-		-
-			message: '#^Method App\\Models\\PostCategory\:\:scopeOrdonnes\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/PostCategory.php
-
-		-
-			message: '#^Method App\\Models\\PostCategory\:\:scopeOrdonnes\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/PostCategory.php
-
-		-
-			message: '#^Method App\\Models\\PostCategory\:\:scopeParents\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/PostCategory.php
-
-		-
-			message: '#^Method App\\Models\\PostCategory\:\:scopeParents\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/PostCategory.php
-
-		-
-			message: '#^Method App\\Models\\PostCategory\:\:scopeRecherche\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/PostCategory.php
-
-		-
-			message: '#^Method App\\Models\\PostCategory\:\:scopeRecherche\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/PostCategory.php
-
-		-
-			message: '#^Method App\\Models\\PostCategory\:\:scopeVisiblesDansMenu\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/PostCategory.php
-
-		-
-			message: '#^Method App\\Models\\PostCategory\:\:scopeVisiblesDansMenu\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/PostCategory.php
-
-		-
 			message: '#^Method App\\Models\\PostCategory\:\:toSitemapTag\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2110,18 +1618,6 @@ parameters:
 		-
 			message: '#^Method App\\Models\\PostLike\:\:post\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Models/PostLike.php
-
-		-
-			message: '#^Method App\\Models\\PostLike\:\:scopeForUser\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/PostLike.php
-
-		-
-			message: '#^Method App\\Models\\PostLike\:\:scopeForUser\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: app/Models/PostLike.php
 
@@ -2174,67 +1670,7 @@ parameters:
 			path: app/Models/Project.php
 
 		-
-			message: '#^Method App\\Models\\Project\:\:scopeActive\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			message: '#^Method App\\Models\\Project\:\:scopeActive\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			message: '#^Method App\\Models\\Project\:\:scopeByStatus\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			message: '#^Method App\\Models\\Project\:\:scopeByStatus\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Project.php
-
-		-
 			message: '#^Method App\\Models\\Project\:\:scopeByStatus\(\) has parameter \$status with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			message: '#^Method App\\Models\\Project\:\:scopeCompleted\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			message: '#^Method App\\Models\\Project\:\:scopeCompleted\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			message: '#^Method App\\Models\\Project\:\:scopeOngoing\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			message: '#^Method App\\Models\\Project\:\:scopeOngoing\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			message: '#^Method App\\Models\\Project\:\:scopeOrdered\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			message: '#^Method App\\Models\\Project\:\:scopeOrdered\(\) has parameter \$query with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: app/Models/Project.php
@@ -2248,12 +1684,6 @@ parameters:
 		-
 			message: '#^Method App\\Models\\Project\:\:setExcerptAttribute\(\) has parameter \$value with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			message: '#^Variable \$content on left side of \?\? always exists and is always null\.$#'
-			identifier: nullCoalesce.variable
 			count: 1
 			path: app/Models/Project.php
 
@@ -2282,62 +1712,8 @@ parameters:
 			path: app/Models/Service.php
 
 		-
-			message: '#^Method App\\Models\\Service\:\:allComments\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\MorphMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Service.php
-
-		-
-			message: '#^Method App\\Models\\Service\:\:approvedComments\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\MorphMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Service.php
-
-		-
-			message: '#^Method App\\Models\\Service\:\:comments\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\MorphMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Service.php
-
-		-
 			message: '#^Method App\\Models\\Service\:\:extractTextFromTiptap\(\) has parameter \$node with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Models/Service.php
-
-		-
-			message: '#^Method App\\Models\\Service\:\:scopeActive\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Service.php
-
-		-
-			message: '#^Method App\\Models\\Service\:\:scopeActive\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Service.php
-
-		-
-			message: '#^Method App\\Models\\Service\:\:scopeOrdered\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Service.php
-
-		-
-			message: '#^Method App\\Models\\Service\:\:scopeOrdered\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Service.php
-
-		-
-			message: '#^Method App\\Models\\Service\:\:scopeSearch\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Service.php
-
-		-
-			message: '#^Method App\\Models\\Service\:\:scopeSearch\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: app/Models/Service.php
 
@@ -2384,30 +1760,6 @@ parameters:
 			path: app/Models/TeamMember.php
 
 		-
-			message: '#^Method App\\Models\\TeamMember\:\:scopeActive\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/TeamMember.php
-
-		-
-			message: '#^Method App\\Models\\TeamMember\:\:scopeActive\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/TeamMember.php
-
-		-
-			message: '#^Method App\\Models\\TeamMember\:\:scopeOrdered\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/TeamMember.php
-
-		-
-			message: '#^Method App\\Models\\TeamMember\:\:scopeOrdered\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/TeamMember.php
-
-		-
 			message: '#^Call to an undefined method Spatie\\Image\\Drivers\\ImageDriver\:\:performOnCollections\(\)\.$#'
 			identifier: method.notFound
 			count: 2
@@ -2420,30 +1772,6 @@ parameters:
 			path: app/Models/Testimonial.php
 
 		-
-			message: '#^Method App\\Models\\Testimonial\:\:scopeActive\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Testimonial.php
-
-		-
-			message: '#^Method App\\Models\\Testimonial\:\:scopeActive\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Testimonial.php
-
-		-
-			message: '#^Method App\\Models\\Testimonial\:\:scopeOrdered\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Testimonial.php
-
-		-
-			message: '#^Method App\\Models\\Testimonial\:\:scopeOrdered\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Testimonial.php
-
-		-
 			message: '#^Class App\\Models\\TypeDocumentLegal uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
 			count: 1
@@ -2452,30 +1780,6 @@ parameters:
 		-
 			message: '#^Method App\\Models\\TypeDocumentLegal\:\:getFormeJuridiqueOptions\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Models/TypeDocumentLegal.php
-
-		-
-			message: '#^Method App\\Models\\TypeDocumentLegal\:\:scopeObligatoires\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/TypeDocumentLegal.php
-
-		-
-			message: '#^Method App\\Models\\TypeDocumentLegal\:\:scopeObligatoires\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/TypeDocumentLegal.php
-
-		-
-			message: '#^Method App\\Models\\TypeDocumentLegal\:\:scopeOptionnels\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/TypeDocumentLegal.php
-
-		-
-			message: '#^Method App\\Models\\TypeDocumentLegal\:\:scopeOptionnels\(\) has parameter \$query with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: app/Models/TypeDocumentLegal.php
 
@@ -2939,18 +2243,6 @@ parameters:
 			message: '#^Call to an undefined method Illuminate\\Foundation\\Auth\\User\:\:canAccessTenant\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: app/Policies/PostBookMarkPolicy.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Foundation\\Auth\\User\:\:hasRole\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Policies/PostBookMarkPolicy.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Foundation\\Auth\\User\:\:canAccessTenant\(\)\.$#'
-			identifier: method.notFound
-			count: 1
 			path: app/Policies/PostCategoryPivotPolicy.php
 
 		-
@@ -2958,18 +2250,6 @@ parameters:
 			identifier: method.notFound
 			count: 2
 			path: app/Policies/PostCategoryPivotPolicy.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Foundation\\Auth\\User\:\:canAccessTenant\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Policies/PostLikePolicy.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Foundation\\Auth\\User\:\:hasRole\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Policies/PostLikePolicy.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Foundation\\Auth\\User\:\:canAccessTenant\(\)\.$#'

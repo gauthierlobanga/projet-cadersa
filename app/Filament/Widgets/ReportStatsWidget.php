@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Report;
+use Carbon\Carbon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
@@ -23,11 +24,13 @@ class ReportStatsWidget extends StatsOverviewWidget
             ->whereYear('published_at', now()->year)
             ->get(['published_at'])
             ->each(function (Report $report) use (&$publishedByMonth): void {
-                $month = (int) $report->published_at?->format('n');
-
-                if ($month > 0) {
-                    $publishedByMonth[$month - 1]++;
+                if ($report->published_at === null) {
+                    return;
                 }
+
+                $month = (int) Carbon::parse($report->published_at)->format('n');
+
+                $publishedByMonth[$month - 1]++;
             });
 
         $publishedCount = (clone $publishedReports)->count();
@@ -41,7 +44,7 @@ class ReportStatsWidget extends StatsOverviewWidget
             Stat::make('Rapports publiés', number_format($publishedCount))
                 ->description('Tous formats confondus')
                 ->descriptionIcon('heroicon-m-document-text')
-                ->chart($publishedByMonth)
+                ->chart(array_map(static fn (int $count): float => (float) $count, $publishedByMonth))
                 ->color('success'),
             Stat::make('Annuels', number_format($annualCount))
                 ->description('Rapports annuels publiés')

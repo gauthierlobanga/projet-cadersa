@@ -6,13 +6,14 @@ use App\Models\FormationCategory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
+/** @extends Factory<FormationCategory> */
 class FormationCategoryFactory extends Factory
 {
     protected $model = FormationCategory::class;
 
     public function definition(): array
     {
-        $name = fake()->unique()->words(2, true);
+        $name = fake()->unique()->sentence(2);
 
         return [
             'name' => ucfirst($name),

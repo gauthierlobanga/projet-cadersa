@@ -39,7 +39,7 @@ class FormationsTable
                 TextColumn::make('category.name')
                     ->label('Catégorie')
                     ->badge()
-                    ->color(fn ($record) => $record->category?->color ?? 'gray')
+                    ->color(fn ($record) => $record->category->color ?? 'gray')
                     ->sortable()
                     ->toggleable(),
                 TextColumn::make('user.name')
@@ -78,11 +78,13 @@ class FormationsTable
                         'planned' => 'Planifié',
                         'ongoing' => 'En cours',
                         'completed' => 'Terminé',
+                        default => 'Inconnu',
                     })
                     ->color(fn ($state) => match ($state) {
                         'planned' => 'gray',
                         'ongoing' => 'warning',
                         'completed' => 'success',
+                        default => 'gray',
                     })
                     ->sortable(),
 

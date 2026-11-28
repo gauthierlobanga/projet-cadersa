@@ -12,6 +12,11 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
+/**
+ * @property-read Report|null $selectedReport
+ * @property-read list<string> $availableYears
+ * @property-read array{documents: int, bytes: int, formats: array<string, int>, periods: array<string, int>, drafts: int|null, monthly: list<array{label: string, pdf: int, word: int, excel: int, total: int}>} $statistics
+ */
 class ReportDashboard extends Component
 {
     use WithPagination;
@@ -43,12 +48,13 @@ class ReportDashboard extends Component
         $this->year = filled($this->year) ? $this->year : (string) now()->year;
         $notificationsCheckedAt = Carbon::parse(now()->toDateTimeString());
         $this->notificationsCheckedAt = $notificationsCheckedAt->toDateTimeString();
-        $this->notifiedReportIds = Report::published()
+        $this->notifiedReportIds = array_values(Report::published()
             ->where('published_at', '<', $notificationsCheckedAt)
             ->latest('published_at')
             ->limit(100)
             ->pluck('id')
-            ->all();
+            ->map(static fn (mixed $reportId): string => (string) $reportId)
+            ->all());
     }
 
     public function updatedSearch(): void
@@ -142,10 +148,11 @@ class ReportDashboard extends Component
             ->first();
     }
 
+    /** @return list<string> */
     #[Computed]
     public function availableYears(): array
     {
-        return Report::published()
+        return array_values(Report::published()
             ->select('report_year')
             ->distinct()
             ->orderByDesc('report_year')
@@ -155,9 +162,12 @@ class ReportDashboard extends Component
             ->sortDesc()
             ->map(fn (int $year): string => (string) $year)
             ->values()
-            ->all();
+            ->all());
     }
 
+    /**
+     * @return array{documents: int, bytes: int, formats: array<string, int>, periods: array<string, int>, drafts: int|null, monthly: list<array{label: string, pdf: int, word: int, excel: int, total: int}>}
+     */
     #[Computed]
     public function statistics(): array
     {
@@ -174,22 +184,37 @@ class ReportDashboard extends Component
             ->groupBy('period_type')
             ->pluck('total', 'period_type');
 
-        $monthly = collect(range(1, 12))->mapWithKeys(fn (int $month): array => [$month => [
-            'label' => Carbon::createFromDate((int) $this->year, $month, 1)->locale('fr')->translatedFormat('M'),
-            'pdf' => 0,
-            'word' => 0,
-            'excel' => 0,
-            'total' => 0,
-        ]]);
+        $monthly = [];
 
-        (clone $query)->get(['file_type', 'published_at'])->each(function (Report $report) use ($monthly): void {
-            $month = (int) $report->published_at?->format('n');
-            $monthStatistics = $monthly->get($month);
+        foreach (range(1, 12) as $month) {
+            $monthDate = Carbon::now()->setDate((int) $this->year, $month, 1);
+            $monthDate->locale('fr');
 
-            if ($month && is_array($monthStatistics) && array_key_exists($report->file_type, $monthStatistics)) {
-                $monthStatistics[$report->file_type]++;
-                $monthStatistics['total']++;
-                $monthly->put($month, $monthStatistics);
+            $monthly[$month] = [
+                'label' => $monthDate->translatedFormat('M'),
+                'pdf' => 0,
+                'word' => 0,
+                'excel' => 0,
+                'total' => 0,
+            ];
+        }
+
+        (clone $query)->get(['file_type', 'published_at'])->each(function (Report $report) use (&$monthly): void {
+            if ($report->published_at === null) {
+                return;
+            }
+
+            $month = (int) Carbon::parse($report->published_at)->format('n');
+            $formatKey = match ($report->file_type) {
+                Report::TYPE_PDF => 'pdf',
+                Report::TYPE_WORD => 'word',
+                Report::TYPE_EXCEL => 'excel',
+                default => null,
+            };
+
+            if ($formatKey !== null) {
+                $monthly[$month][$formatKey]++;
+                $monthly[$month]['total']++;
             }
         });
 
@@ -216,10 +241,11 @@ class ReportDashboard extends Component
                     ->where('report_year', (int) $this->year)
                     ->count()
                 : null,
-            'monthly' => $monthly->values()->all(),
+            'monthly' => array_values($monthly),
         ];
     }
 
+    /** @return Builder<Report> */
     protected function reportsQuery(string $periodType): Builder
     {
         return Report::published()

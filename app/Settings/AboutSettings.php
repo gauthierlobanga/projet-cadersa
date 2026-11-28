@@ -2,11 +2,13 @@
 
 namespace App\Settings;
 
-use Illuminate\Support\Facades\Storage;
+use App\Concerns\Traits\HasImageUrl;
 use Spatie\LaravelSettings\Settings;
 
 class AboutSettings extends Settings
 {
+    use HasImageUrl;
+
     public ?string $hero_title = '';
 
     public ?string $hero_subtitle = '';
@@ -108,6 +110,8 @@ class AboutSettings extends Settings
      * 'impact_heading', 'impact_subtitle', etc.
      *
      * @var string[]
+     *
+     * @phpstan-var array<int, mixed>
      */
     public array $impact_content = [];
 
@@ -118,6 +122,8 @@ class AboutSettings extends Settings
      * so elements are mixed at runtime.
      *
      * @var string[]
+     *
+     * @phpstan-var array<int, mixed>
      */
     public array $impact_stats = [];
 
@@ -125,16 +131,22 @@ class AboutSettings extends Settings
      * Content blocks for the About section (Builder blocks).
      *
      * @var string[]
+     *
+     * @phpstan-var array<int, mixed>
      */
     public array $about_blocks = [];
 
     /**
      * @var string[]
+     *
+     * @phpstan-var array<int, mixed>
      */
     public array $vision_blocks = [];
 
     /**
      * @var string[]
+     *
+     * @phpstan-var array<int, mixed>
      */
     public array $mission_blocks = [];
 
@@ -143,7 +155,7 @@ class AboutSettings extends Settings
     public ?string $email_logo_url = null;
 
     /**
-     * @return string[]
+     * @return list<array{value: string, label: string, description: string, image_url: null, icon: string}>
      */
     public static function defaultImpactStats(): array
     {
@@ -180,7 +192,7 @@ class AboutSettings extends Settings
     }
 
     /**
-     * @return string[]
+     * @return list<array<array-key, mixed>>
      */
     public function getImpactStats(): array
     {
@@ -188,53 +200,52 @@ class AboutSettings extends Settings
             return self::defaultImpactStats();
         }
 
-        return collect($this->impact_stats)
-            ->map(function ($item) {
-                if (is_array($item) && array_key_exists('data', $item)) {
-                    return $item['data'];
-                }
+        $stats = [];
 
-                return is_array($item) ? $item : [];
-            })
-            ->map(function ($data) {
-                return array_merge([
-                    'value' => $data['value'] ?? '',
-                    'label' => $data['label'] ?? '',
-                    'description' => $data['description'] ?? '',
-                    'image_url' => $data['image_url'] ?? null,
-                    'icon' => $data['icon'] ?? 'M12 14l9-5-9-5-9 5 9 5z',
-                ], $data);
-            })
-            ->toArray();
+        foreach ($this->impact_stats as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $data = is_array($item['data'] ?? null) ? $item['data'] : $item;
+            $stats[] = array_merge([
+                'value' => '',
+                'label' => '',
+                'description' => '',
+                'image_url' => null,
+                'icon' => 'M12 14l9-5-9-5-9 5 9 5z',
+            ], $data);
+        }
+
+        return $stats;
     }
 
     /**
      * Normalize builder payloads into plain block arrays.
      *
-     * @param  string[]  $blocks
-     * @return string[]
+     * @param  array<int, mixed>  $blocks
+     * @return list<array<array-key, mixed>>
      */
     public static function normalizeBlocks(array $blocks): array
     {
-        return collect($blocks)
-            ->map(function ($block) {
-                if (! is_array($block)) {
-                    return [];
-                }
+        $normalizedBlocks = [];
 
-                if (array_key_exists('data', $block) && is_array($block['data'])) {
-                    return $block['data'];
-                }
+        foreach ($blocks as $block) {
+            if (! is_array($block)) {
+                continue;
+            }
 
-                return $block;
-            })
-            ->toArray();
+            $data = $block['data'] ?? null;
+            $normalizedBlocks[] = is_array($data) ? $data : $block;
+        }
+
+        return $normalizedBlocks;
     }
 
     /**
      * Return about blocks, or fallback to legacy `about_text`.
      *
-     * @return string[]
+     * @return list<array<array-key, mixed>>
      */
     public function aboutBlocks(): array
     {
@@ -260,7 +271,9 @@ class AboutSettings extends Settings
     {
         $block = $this->aboutBlocks()[0] ?? null;
 
-        return is_array($block) ? ($block['description'] ?? null) : $this->about_text;
+        $description = is_array($block) ? ($block['description'] ?? null) : $this->about_text;
+
+        return is_string($description) ? $description : null;
     }
 
     /**
@@ -270,13 +283,15 @@ class AboutSettings extends Settings
     {
         $block = $this->aboutBlocks()[0] ?? null;
 
-        return is_array($block) ? ($block['title'] ?? null) : null;
+        $title = is_array($block) ? ($block['title'] ?? null) : null;
+
+        return is_string($title) ? $title : null;
     }
 
     /**
      * Return vision blocks, or fallback to legacy `vision_text`.
      *
-     * @return string[]
+     * @return list<array<array-key, mixed>>
      */
     public function visionBlocks(): array
     {
@@ -298,19 +313,21 @@ class AboutSettings extends Settings
     /**
      * Return the primary vision description.
      *
-     * @return string[]|string|null
+     * @return array<array-key, mixed>|string|null
      */
     public function visionText(): array|string|null
     {
         $block = $this->visionBlocks()[0] ?? null;
 
-        return is_array($block) ? ($block['description'] ?? null) : $this->vision_text;
+        $description = is_array($block) ? ($block['description'] ?? null) : $this->vision_text;
+
+        return is_array($description) || is_string($description) ? $description : null;
     }
 
     /**
      * Return mission blocks, or fallback to legacy `mission_text`.
      *
-     * @return string[]
+     * @return list<array<array-key, mixed>>
      */
     public function missionBlocks(): array
     {
@@ -332,17 +349,19 @@ class AboutSettings extends Settings
     /**
      * Return the primary mission description.
      *
-     * @return string[]|string|null
+     * @return array<array-key, mixed>|string|null
      */
     public function missionText(): array|string|null
     {
         $block = $this->missionBlocks()[0] ?? null;
 
-        return is_array($block) ? ($block['description'] ?? null) : $this->mission_text;
+        $description = is_array($block) ? ($block['description'] ?? null) : $this->mission_text;
+
+        return is_array($description) || is_string($description) ? $description : null;
     }
 
     /**
-     * @return string[]
+     * @return array<string, mixed>
      */
     public function impactContent(): array
     {
@@ -373,12 +392,16 @@ class AboutSettings extends Settings
 
     public function impactHeading(): string
     {
-        return $this->impactContent()['impact_heading'] ?? $this->impact_heading;
+        $heading = $this->impactContent()['impact_heading'] ?? $this->impact_heading;
+
+        return is_string($heading) ? $heading : '';
     }
 
     public function impactSubtitle(): ?string
     {
-        return $this->impactContent()['impact_subtitle'] ?? $this->impact_subtitle;
+        $subtitle = $this->impactContent()['impact_subtitle'] ?? $this->impact_subtitle;
+
+        return is_string($subtitle) ? $subtitle : null;
     }
 
     public function impactDescription(): mixed
@@ -388,7 +411,9 @@ class AboutSettings extends Settings
 
     public function impactHighlightHeading(): string
     {
-        return $this->impactContent()['impact_highlight_heading'] ?? $this->impact_highlight_heading;
+        $heading = $this->impactContent()['impact_highlight_heading'] ?? $this->impact_highlight_heading;
+
+        return is_string($heading) ? $heading : '';
     }
 
     public function impactHighlightText(): mixed
@@ -398,12 +423,16 @@ class AboutSettings extends Settings
 
     public function impactHighlightCtaLabel(): string
     {
-        return $this->impactContent()['impact_highlight_cta_label'] ?? $this->impact_highlight_cta_label;
+        $label = $this->impactContent()['impact_highlight_cta_label'] ?? $this->impact_highlight_cta_label;
+
+        return is_string($label) ? $label : '';
     }
 
     public function impactHighlightCtaUrl(): string
     {
-        return $this->impactContent()['impact_highlight_cta_url'] ?? $this->impact_highlight_cta_url;
+        $url = $this->impactContent()['impact_highlight_cta_url'] ?? $this->impact_highlight_cta_url;
+
+        return is_string($url) ? $url : '';
     }
 
     /**
@@ -422,42 +451,22 @@ class AboutSettings extends Settings
         $this->impact_stats = is_array($value) ? $value : [];
     }
 
+    /** @param array<int, mixed>|null $value */
     public function setAboutBlocksAttribute(?array $value): void
     {
         $this->about_blocks = self::normalizeBlocks($value ?? []);
     }
 
+    /** @param array<int, mixed>|null $value */
     public function setVisionBlocksAttribute(?array $value): void
     {
         $this->vision_blocks = self::normalizeBlocks($value ?? []);
     }
 
+    /** @param array<int, mixed>|null $value */
     public function setMissionBlocksAttribute(?array $value): void
     {
         $this->mission_blocks = self::normalizeBlocks($value ?? []);
-    }
-
-    /**
-     * Retourne l'URL publique d'une image, compatible local (disque public) et externe (http).
-     */
-    public function imageUrl(?string $path): ?string
-    {
-        if (empty($path)) {
-            return null;
-        }
-        // Si c'est déjà une URL complète, on la retourne telle quelle
-        if (filter_var($path, FILTER_VALIDATE_URL)) {
-            return $path;
-        }
-
-        // Les anciens enregistrements peuvent déjà contenir le préfixe public `/storage`.
-        // Le disque public ajoute lui-même ce préfixe : le retirer évite une URL doublée.
-        $normalizedPath = ltrim($path, '/');
-        if (str_starts_with($normalizedPath, 'storage/')) {
-            $normalizedPath = substr($normalizedPath, strlen('storage/'));
-        }
-
-        return Storage::disk('public')->url($normalizedPath);
     }
 
     public ?string $about_image_url = null;

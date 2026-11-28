@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Models\PostBookMark;
+use App\Models\User as AuthUser;
 use Illuminate\Auth\Access\HandlesAuthorization;
-use Illuminate\Foundation\Auth\User as AuthUser;
 
 class PostBookMarkPolicy
 {
@@ -18,10 +18,6 @@ class PostBookMarkPolicy
     public function before(AuthUser $user, string $ability): ?bool
     {
         if ($user->hasRole('super_admin') || $user->hasAnyRole(['editeur', 'editor'])) {
-            return true;
-        }
-
-        if (function_exists('tenant') && tenant() && $user->canAccessTenant(tenant())) {
             return true;
         }
 

@@ -9,8 +9,14 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon as IlluminateCarbon;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @property int<0, max> $file_size
+ * @property string|null $mime_type
+ * @property IlluminateCarbon|null $published_at
+ */
 class Report extends Model
 {
     public const PERIOD_ANNUAL = 'annual';
@@ -55,8 +61,8 @@ class Report extends Model
         static::saving(function (Report $report): void {
             if ($report->isDirty('file_path')) {
                 if (filled($report->file_path) && Storage::disk(self::FILE_DISK)->exists($report->file_path)) {
-                    $report->file_size = Storage::disk(self::FILE_DISK)->size($report->file_path);
-                    $report->mime_type = Storage::disk(self::FILE_DISK)->mimeType($report->file_path);
+                    $report->file_size = max(0, Storage::disk(self::FILE_DISK)->size($report->file_path));
+                    $report->mime_type = Storage::disk(self::FILE_DISK)->mimeType($report->file_path) ?: null;
                     $report->file_type = self::typeForFilename($report->original_filename ?: $report->file_path);
                 } elseif (blank($report->file_path)) {
                     $report->original_filename = null;
@@ -67,7 +73,7 @@ class Report extends Model
             }
 
             if ($report->status === self::STATUS_PUBLISHED) {
-                $report->published_at ??= now();
+                $report->published_at ??= IlluminateCarbon::now();
             } else {
                 $report->published_at = null;
             }
@@ -92,6 +98,10 @@ class Report extends Model
         });
     }
 
+    /**
+     * @param  Builder<Report>  $query
+     * @return Builder<Report>
+     */
     public function scopePublished(Builder $query): Builder
     {
         return $query
@@ -101,6 +111,7 @@ class Report extends Model
             ->where('file_path', '!=', '');
     }
 
+    /** @return BelongsTo<Project, $this> */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
@@ -122,14 +133,22 @@ class Report extends Model
 
     public function getPeriodLabelAttribute(): string
     {
-        return match ($this->period_type) {
-            self::PERIOD_ANNUAL => "Rapport annuel {$this->report_year}",
-            self::PERIOD_QUARTERLY => 'T'.$this->period_number." · {$this->report_year}",
-            self::PERIOD_MONTHLY => Carbon::createFromDate((int) $this->report_year, (int) $this->period_number, 1)
-                ->locale('fr')
-                ->translatedFormat('F Y'),
-            default => (string) $this->report_year,
-        };
+        if ($this->period_type === self::PERIOD_ANNUAL) {
+            return "Rapport annuel {$this->report_year}";
+        }
+
+        if ($this->period_type === self::PERIOD_QUARTERLY) {
+            return 'T'.$this->period_number." · {$this->report_year}";
+        }
+
+        if ($this->period_type === self::PERIOD_MONTHLY) {
+            $month = Carbon::now()->setDate((int) $this->report_year, (int) $this->period_number, 1);
+            $month->locale('fr');
+
+            return $month->translatedFormat('F Y');
+        }
+
+        return (string) $this->report_year;
     }
 
     public function getFormattedFileSizeAttribute(): string

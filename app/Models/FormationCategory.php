@@ -2,15 +2,20 @@
 
 namespace App\Models;
 
+use Database\Factories\FormationCategoryFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use Spatie\Tags\HasTags;
 
 class FormationCategory extends Model
 {
-    use HasFactory, HasTags, HasUuids;
+    /** @use HasFactory<FormationCategoryFactory> */
+    use HasFactory;
+
+    use HasTags, HasUuids;
 
     /**
      * Indique que les clés primaires sont de type string (UUID)
@@ -38,7 +43,8 @@ class FormationCategory extends Model
         });
     }
 
-    public function formations()
+    /** @return HasMany<Formation, $this> */
+    public function formations(): HasMany
     {
         return $this->hasMany(Formation::class, 'formation_category_id');
     }

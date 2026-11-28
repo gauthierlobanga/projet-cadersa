@@ -685,6 +685,7 @@ class ManageAboutPage extends SettingsPage
             ]);
     }
 
+    /** @return array<string, TextColor> */
     private function richEditorTextColors(): array
     {
         return [
@@ -717,6 +718,7 @@ class ManageAboutPage extends SettingsPage
         ];
     }
 
+    /** @return list<list<string|ToolbarButtonGroup>> */
     private function richEditorToolbarButtons(): array
     {
         return [
@@ -731,6 +733,7 @@ class ManageAboutPage extends SettingsPage
         ];
     }
 
+    /** @return array<string, list<string>> */
     private function richEditorFloatingToolbars(): array
     {
         return [

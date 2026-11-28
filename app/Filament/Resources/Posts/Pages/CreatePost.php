@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Posts\Pages;
 
 use App\Filament\Resources\Posts\PostResource;
+use App\Models\Post;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
@@ -24,7 +25,9 @@ class CreatePost extends CreateRecord
 
     protected function afterCreate(): void
     {
-        $this->record->syncPrimaryCategory($this->primaryCategoryId);
+        if ($this->record instanceof Post) {
+            $this->record->syncPrimaryCategory($this->primaryCategoryId);
+        }
     }
 
     protected function getCreatedNotification(): ?Notification

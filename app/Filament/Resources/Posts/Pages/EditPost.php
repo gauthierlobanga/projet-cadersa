@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Posts\Pages;
 
 use App\Filament\Resources\Posts\PostResource;
+use App\Models\Post;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
@@ -19,7 +20,9 @@ class EditPost extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $data['primary_category'] = $this->record->getPrimaryCategoryId();
+        if ($this->record instanceof Post) {
+            $data['primary_category'] = $this->record->getPrimaryCategoryId();
+        }
 
         return $data;
     }
@@ -35,7 +38,9 @@ class EditPost extends EditRecord
 
     protected function afterSave(): void
     {
-        $this->record->syncPrimaryCategory($this->primaryCategoryId);
+        if ($this->record instanceof Post) {
+            $this->record->syncPrimaryCategory($this->primaryCategoryId);
+        }
     }
 
     protected function getHeaderActions(): array

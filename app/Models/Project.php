@@ -54,6 +54,7 @@ class Project extends Model implements Feedable, HasMedia, HasRichContent, Sitem
         return 'slug';
     }
 
+    /** @return HasMany<Report, $this> */
     public function reports(): HasMany
     {
         return $this->hasMany(Report::class);
@@ -193,7 +194,7 @@ class Project extends Model implements Feedable, HasMedia, HasRichContent, Sitem
         $this->attributes['excerpt'] = json_encode($value);
     }
 
-    public function setProblematicAttribute($value): void
+    public function setProblematicAttribute(mixed $value): void
     {
         if (is_null($value) || $value === '') {
             $value = ['type' => 'doc', 'content' => []];
@@ -206,7 +207,7 @@ class Project extends Model implements Feedable, HasMedia, HasRichContent, Sitem
         $this->attributes['problematic'] = json_encode($value);
     }
 
-    public function setSolutionAttribute($value): void
+    public function setSolutionAttribute(mixed $value): void
     {
         if (is_null($value) || $value === '') {
             $value = ['type' => 'doc', 'content' => []];
@@ -219,7 +220,7 @@ class Project extends Model implements Feedable, HasMedia, HasRichContent, Sitem
         $this->attributes['solution'] = json_encode($value);
     }
 
-    public function setResultsAttribute($value): void
+    public function setResultsAttribute(mixed $value): void
     {
         if (is_null($value) || $value === '') {
             $value = ['type' => 'doc', 'content' => []];
@@ -382,29 +383,42 @@ class Project extends Model implements Feedable, HasMedia, HasRichContent, Sitem
      */
     public function getPlainTextContent(?int $limit = null): string
     {
-        $content = $this->content; // déjà casté en array normalement
-
-        // Si pour une raison quelconque c'est une chaîne (ex: double encodage),
-        // on tente de la décoder en tableau.
-        if (is_string($content)) {
-            $decoded = json_decode($content, true);
-            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-                $content = $decoded;
-            } else {
-                // Pas de JSON valide : on nettoie et on limite
-                $text = strip_tags($content);
-
-                return $limit ? Str::limit($text, $limit) : $text;
-            }
-        }
+        $content = $this->content;
 
         if (is_array($content)) {
             $text = $this->extractTextFromTiptap($content);
         } else {
-            $text = '';
+            $rawContent = $this->getRawOriginal('content');
+            $decodedContent = is_string($rawContent) ? json_decode($rawContent, true) : null;
+
+            if (is_array($decodedContent)) {
+                $text = $this->extractTextFromTiptap($decodedContent);
+            } elseif (is_string($decodedContent)) {
+                $text = strip_tags($decodedContent);
+            } else {
+                $text = is_string($rawContent) ? strip_tags($rawContent) : '';
+            }
         }
 
         return $limit ? Str::limit($text, $limit) : $text;
+    }
+
+    public function getStatusColorClassAttribute(): string
+    {
+        return match ($this->status) {
+            'completed' => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+            'ongoing' => 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+            default => 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
+        };
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            'completed' => 'Terminé',
+            'ongoing' => 'En cours',
+            default => 'Planifié',
+        };
     }
 
     // --------------------------------------------------------------

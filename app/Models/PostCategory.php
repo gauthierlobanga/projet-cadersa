@@ -160,11 +160,27 @@ class PostCategory extends Model implements Sitemapable
      */
 
     // Scopes
+    /**
+     * @param  Builder<PostCategory>  $query
+     * @return Builder<PostCategory>
+     */
+    /**
+     * @param  Builder<PostCategory>  $query
+     * @return Builder<PostCategory>
+     */
     public function scopeActifs(Builder $query): Builder
     {
         return $query->where('est_active', true);
     }
 
+    /**
+     * @param  Builder<PostCategory>  $query
+     * @return Builder<PostCategory>
+     */
+    /**
+     * @param  Builder<PostCategory>  $query
+     * @return Builder<PostCategory>
+     */
     public function scopeVisiblesDansMenu(Builder $query): Builder
     {
         return $query->where('est_visible_dans_menu', true);

@@ -23,8 +23,11 @@ trait HasImageUrl
             return $path;
         }
 
-        // Nettoyer le chemin (retirer un éventuel slash devant et tout préfixe /storage/)
-        $cleanPath = ltrim(preg_replace('#^/storage/#', '', $path), '/');
+        $cleanPath = ltrim($path, '/');
+
+        if (str_starts_with($cleanPath, 'storage/')) {
+            $cleanPath = substr($cleanPath, strlen('storage/'));
+        }
 
         return Storage::disk('public')->url($cleanPath);
     }

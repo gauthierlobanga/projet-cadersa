@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon as IlluminateCarbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -56,6 +57,11 @@ use Tiptap\Nodes\Image;
     'expires_at',
     'order',
 ])]
+/**
+ * @property IlluminateCarbon|null $published_at
+ * @property IlluminateCarbon|null $scheduled_for
+ * @property IlluminateCarbon|null $expires_at
+ */
 class Post extends Model implements Feedable, HasMedia, HasRichContent, Sitemapable
 {
     use HasComments;
@@ -172,9 +178,13 @@ class Post extends Model implements Feedable, HasMedia, HasRichContent, Sitemapa
 
     public function shouldBeSearchable(): bool
     {
+        $publishedAt = $this->published_at;
+        $expiresAt = $this->expires_at;
+
         return $this->status === self::STATUS_PUBLISHED
-            && $this->published_at?->isPast() === true
-            && (! $this->expires_at || $this->expires_at->isFuture());
+            && $publishedAt !== null
+            && Carbon::parse($publishedAt)->isPast()
+            && ($expiresAt === null || Carbon::parse($expiresAt)->isFuture());
     }
 
     // Constantes de statut
@@ -306,21 +316,27 @@ class Post extends Model implements Feedable, HasMedia, HasRichContent, Sitemapa
         // ------------------------------
         // 1. Miniature (thumb) – 150×150
         // ------------------------------
-        $this->addMediaConversion('thumb')
+        $thumbConversion = $this->addMediaConversion('thumb')
+            ->performOnCollections('featured', 'gallery');
+
+        $thumbConversion
             ->width(self::IMAGE_SIZES['thumb']['width'])
             ->height(self::IMAGE_SIZES['thumb']['height'])
             ->fit(self::IMAGE_SIZES['thumb']['fit'], self::IMAGE_SIZES['thumb']['width'], self::IMAGE_SIZES['thumb']['height'])
             ->format('webp')
             ->quality(80)
             ->sharpen(10)                     // ← rendu plus net
-            ->performOnCollections('featured', 'gallery')
-            ->optimize()
-            ->nonQueued();
+            ->optimize();
+
+        $thumbConversion->nonQueued();
 
         // ------------------------------
         // 2. Carte (card) – 400×300
         // ------------------------------
-        $this->addMediaConversion('card')
+        $cardConversion = $this->addMediaConversion('card')
+            ->performOnCollections('featured', 'gallery');
+
+        $cardConversion
             ->width(self::IMAGE_SIZES['card']['width'])
             ->height(self::IMAGE_SIZES['card']['height'])
             ->fit(self::IMAGE_SIZES['card']['fit'], self::IMAGE_SIZES['card']['width'], self::IMAGE_SIZES['card']['height'])
@@ -328,14 +344,17 @@ class Post extends Model implements Feedable, HasMedia, HasRichContent, Sitemapa
             ->quality(90)                     // ← meilleure qualité (85 → 90)
             ->sharpen(10)
             ->withResponsiveImages()          // génère les variantes pour srcset
-            ->performOnCollections('featured', 'gallery')
-            ->optimize()
-            ->nonQueued();
+            ->optimize();
+
+        $cardConversion->nonQueued();
 
         // ------------------------------
         // 3. Petite taille (small) – 600×400
         // ------------------------------
-        $this->addMediaConversion('small')
+        $smallConversion = $this->addMediaConversion('small')
+            ->performOnCollections('featured', 'gallery');
+
+        $smallConversion
             ->width(self::IMAGE_SIZES['small']['width'])
             ->height(self::IMAGE_SIZES['small']['height'])
             ->fit(self::IMAGE_SIZES['small']['fit'])
@@ -343,14 +362,17 @@ class Post extends Model implements Feedable, HasMedia, HasRichContent, Sitemapa
             ->quality(85)
             ->sharpen(10)
             ->withResponsiveImages()
-            ->performOnCollections('featured', 'gallery')
-            ->optimize()
-            ->nonQueued();
+            ->optimize();
+
+        $smallConversion->nonQueued();
 
         // ------------------------------
         // 4. Affichage principal (medium) – 1200×800
         // ------------------------------
-        $this->addMediaConversion('medium')
+        $mediumConversion = $this->addMediaConversion('medium')
+            ->performOnCollections('featured', 'gallery');
+
+        $mediumConversion
             ->width(self::IMAGE_SIZES['medium']['width'])
             ->height(self::IMAGE_SIZES['medium']['height'])
             ->fit(self::IMAGE_SIZES['medium']['fit'])
@@ -358,14 +380,17 @@ class Post extends Model implements Feedable, HasMedia, HasRichContent, Sitemapa
             ->quality(90)
             ->sharpen(10)
             ->withResponsiveImages()
-            ->performOnCollections('featured', 'gallery')
-            ->optimize()
-            ->queued();                       // file d'attente car lourd
+            ->optimize();
+
+        $mediumConversion->queued();                       // file d'attente car lourd
 
         // ------------------------------
         // 5. Grande taille (large) – 1920×1080
         // ------------------------------
-        $this->addMediaConversion('large')
+        $largeConversion = $this->addMediaConversion('large')
+            ->performOnCollections('featured', 'gallery');
+
+        $largeConversion
             ->width(self::IMAGE_SIZES['large']['width'])
             ->height(self::IMAGE_SIZES['large']['height'])
             ->fit(self::IMAGE_SIZES['large']['fit'])
@@ -373,15 +398,18 @@ class Post extends Model implements Feedable, HasMedia, HasRichContent, Sitemapa
             ->quality(90)
             ->sharpen(10)
             ->withResponsiveImages()
-            ->performOnCollections('featured', 'gallery')
-            ->optimize()
-            ->queued();
+            ->optimize();
+
+        $largeConversion->queued();
 
         // ------------------------------
         // 6. Version Retina (2x) pour les cartes
         //    (800×600 si card = 400×300)
         // ------------------------------
-        $this->addMediaConversion('card@2x')
+        $retinaConversion = $this->addMediaConversion('card@2x')
+            ->performOnCollections('featured');
+
+        $retinaConversion
             ->width(self::IMAGE_SIZES['card']['width'] * 2)
             ->height(self::IMAGE_SIZES['card']['height'] * 2)
             ->fit(self::IMAGE_SIZES['card']['fit'], self::IMAGE_SIZES['card']['width'] * 2, self::IMAGE_SIZES['card']['height'] * 2)
@@ -389,9 +417,9 @@ class Post extends Model implements Feedable, HasMedia, HasRichContent, Sitemapa
             ->quality(90)
             ->sharpen(10)
             ->withResponsiveImages()
-            ->performOnCollections('featured')
-            ->optimize()
-            ->nonQueued();                    // rapide car carte
+            ->optimize();
+
+        $retinaConversion->nonQueued();                    // rapide car carte
     }
 
     // Dans App\Models\Post.php
@@ -664,21 +692,28 @@ class Post extends Model implements Feedable, HasMedia, HasRichContent, Sitemapa
 
     public function getIsPublishedAttribute(): bool
     {
+        $publishedAt = $this->published_at;
+        $expiresAt = $this->expires_at;
+
         return $this->status === self::STATUS_PUBLISHED &&
-            $this->published_at &&
-            $this->published_at->isPast() &&
-            (! $this->expires_at || $this->expires_at->isFuture());
+            $publishedAt !== null &&
+            Carbon::parse($publishedAt)->isPast() &&
+            ($expiresAt === null || Carbon::parse($expiresAt)->isFuture());
     }
 
     public function getIsScheduledAttribute(): bool
     {
+        $scheduledFor = $this->scheduled_for;
+
         return $this->status === self::STATUS_SCHEDULED ||
-            ($this->scheduled_for && $this->scheduled_for->isFuture());
+            ($scheduledFor !== null && Carbon::parse($scheduledFor)->isFuture());
     }
 
     public function getIsExpiredAttribute(): bool
     {
-        return $this->expires_at && $this->expires_at->isPast();
+        $expiresAt = $this->expires_at;
+
+        return $expiresAt !== null && Carbon::parse($expiresAt)->isPast();
     }
 
     public function getMetaTitleAttribute($value): string
@@ -789,6 +824,10 @@ class Post extends Model implements Feedable, HasMedia, HasRichContent, Sitemapa
 
     // ========== SCOPES ==========
 
+    /**
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PUBLISHED)
@@ -799,52 +838,92 @@ class Post extends Model implements Feedable, HasMedia, HasRichContent, Sitemapa
             });
     }
 
+    /**
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
     public function scopeDraft(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_DRAFT);
     }
 
+    /**
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
     public function scopeScheduled(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_SCHEDULED)
             ->orWhere('scheduled_for', '>', now());
     }
 
+    /**
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
     public function scopeExpired(Builder $query): Builder
     {
         return $query->where('expires_at', '<=', now());
     }
 
+    /**
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
     public function scopePinned(Builder $query): Builder
     {
         return $query->where('is_pinned', true);
     }
 
+    /**
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
     public function scopeByUser(Builder $query, int|string $userId): Builder
     {
         return $query->where('user_id', $userId);
     }
 
+    /**
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
     public function scopeByCategory(Builder $query, int|string $categoryId): Builder
     {
         return $query->whereHas('categories', fn (Builder $q) => $q->where('posts_categories.id', $categoryId));
     }
 
+    /**
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
     public function scopeSearch(Builder $query, string $term): Builder
     {
         return $query->whereFullText(['title'], $term);
     }
 
+    /**
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
     public function scopePopular(Builder $query): Builder
     {
         return $query->orderBy('views_count', 'desc');
     }
 
+    /**
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
     public function scopeRecent(Builder $query): Builder
     {
         return $query->orderBy('published_at', 'desc');
     }
 
+    /**
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
     public function scopeBetweenDates(Builder $query, DateTimeInterface|string $start, DateTimeInterface|string $end): Builder
     {
         return $query->whereBetween('published_at', [$start, $end]);
