@@ -37,9 +37,12 @@ it('keeps the mobile sidebar layering targeted to Flux elements', function () {
         ->toContain('z-index: 40 !important;');
 });
 
-it('does not leave the old large copyright spacer in the footer', function () {
+it('keeps the copyright row compact with the developer credit centered', function () {
     get('/')
         ->assertOk()
-        ->assertSee('min-height: 2.75rem;', false)
+        ->assertSee('md:grid-cols-[1fr_auto_1fr]', false)
+        ->assertSee('md:justify-self-center', false)
+        ->assertSee('pt-3', false)
+        ->assertSee('https://gaudev.cadersaasbl.com', false)
         ->assertDontSee('min-height: 5rem;', false);
 });

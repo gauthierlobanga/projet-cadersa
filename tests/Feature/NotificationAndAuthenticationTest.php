@@ -183,7 +183,10 @@ test('Google sign-in is shown when configured and Filament requires app MFA', fu
     $this->get(route('login'))
         ->assertSuccessful()
         ->assertSee('Continuer avec Google')
-        ->assertSee('https://developers.google.com/static/identity/images/g-logo.png', false)
+        ->assertSee('fill="#4285F4"', false)
+        ->assertSee('fill="#34A853"', false)
+        ->assertSee('fill="#FBBC05"', false)
+        ->assertSee('fill="#EA4335"', false)
         ->assertSee('Se connecter avec une clé d’accès');
 
     $adminPanel = Filament::getPanel('admin');

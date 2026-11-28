@@ -93,15 +93,6 @@ new #[Layout('layouts::main')] class extends Component {
         $this->resetPage();
     }
 
-    public function getStatsProperty(): array
-    {
-        return [
-            'Formations' => Formation::published()->count(),
-            'Catégories' => FormationCategory::count(),
-            'Niveaux' => Formation::published()->distinct()->count(),
-        ];
-    }
-
     public function getAboutProperty(): AboutSettings
     {
         return app(AboutSettings::class);
@@ -111,95 +102,83 @@ new #[Layout('layouts::main')] class extends Component {
 
 <div class="min-h-screen bg-zinc-50 dark:bg-zinc-950">
     {{-- ========== HEADER ========== --}}
-    <section class="relative overflow-hidden bg-zinc-50 pt-24 pb-20 sm:pt-32 sm:pb-28 lg:pt-36 lg:pb-32 dark:bg-zinc-950"
-        x-data="{ shown: false }" x-intersect.once="shown = true">
+    <section class="relative isolate overflow-hidden bg-[#fbfcfb] py-16 dark:bg-zinc-950 sm:py-20 lg:py-24">
 
-        {{-- Ambiance lumineuse dynamique et Orbes --}}
-        <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-            {{-- Orbes animés --}}
-            <div
-                class="absolute -top-[20%] -right-[10%] w-[70%] h-[70%] rounded-full bg-emerald-400/20 mix-blend-multiply blur-[120px] animate-blob dark:bg-emerald-600/20 dark:mix-blend-screen">
-            </div>
-            <div
-                class="absolute top-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-teal-300/20 mix-blend-multiply blur-[120px] animate-blob animation-delay-2000 dark:bg-teal-500/20 dark:mix-blend-screen">
-            </div>
-            <div
-                class="absolute -bottom-[20%] left-[20%] w-[80%] h-[80%] rounded-full bg-cyan-300/20 mix-blend-multiply blur-[120px] animate-blob animation-delay-4000 dark:bg-cyan-600/20 dark:mix-blend-screen">
-            </div>
-
-            {{-- Effet de texture (grain léger) --}}
-            <div class="absolute inset-0 opacity-[0.03] mix-blend-overlay"
-                style="background-image: url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E');">
-            </div>
-
-            {{-- Grille subtile --}}
-            <div
-                class="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-size-[24px_24px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_0%,#000_70%,transparent_100%)]">
-            </div>
+        <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <div class="absolute -right-32 -top-36 size-[30rem] rounded-full bg-emerald-100/70 blur-3xl dark:bg-emerald-950/40"></div>
+            <div class="absolute -bottom-48 left-1/4 size-[28rem] rounded-full bg-teal-50/80 blur-3xl dark:bg-teal-950/30"></div>
         </div>
 
         <div class="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
-            <div class="grid grid-cols-1 items-center gap-16 lg:grid-cols-12 lg:gap-24">
+            <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
 
                 {{-- BLOC TEXTE PRINCIPAL --}}
-                <div class="flex flex-col items-start gap-8 lg:col-span-7">
-                    <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-sm font-medium text-emerald-700 backdrop-blur-md dark:text-emerald-300 transition-all duration-500"
-                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
-                        <span class="relative flex h-2.5 w-2.5">
-                            <span
-                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                        </span>
+                <div class="flex flex-col items-start gap-6 lg:col-span-7 lg:py-8">
+                    <div class="formation-hero-enter formation-hero-enter--badge inline-flex items-center gap-2 border border-emerald-200 bg-white/80 px-3 py-1.5 text-xs font-medium tracking-wide text-emerald-800 backdrop-blur-sm dark:border-emerald-900 dark:bg-zinc-900/70 dark:text-emerald-300">
+                        <span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
                         Nouvelles sessions disponibles
                     </div>
 
-                    <h1 class="text-pretty text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-zinc-900 drop-shadow-sm dark:text-white dark:drop-shadow-lg transition-all duration-700 delay-100 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'">
+                    <h1 class="formation-hero-enter formation-hero-enter--title max-w-2xl text-pretty text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white sm:text-5xl lg:text-6xl">
                         {!! $this->about->formation_banner_title ?:
-                            'Élevez vos compétences avec nos <span class="relative inline-block animate-text-gradient bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-600 bg-[200%_auto] bg-clip-text text-transparent dark:from-emerald-400 dark:via-teal-300 dark:to-emerald-400">formations</span>' !!}
+                            'Élevez vos compétences avec nos <span class="relative inline-block bg-linear-to-r from-emerald-600 via-teal-500 to-emerald-600 bg-clip-text text-transparent dark:from-emerald-400 dark:via-teal-300 dark:to-emerald-400">formations</span>' !!}
                     </h1>
 
-                    <p class="max-w-xl text-lg sm:text-xl leading-relaxed text-zinc-600 dark:text-zinc-400 font-medium transition-all duration-700 delay-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'">
+                    <p class="formation-hero-enter formation-hero-enter--description max-w-xl text-base leading-7 text-zinc-600 dark:text-zinc-400 sm:text-lg sm:leading-8">
                         {{ $this->about->formation_banner_subtitle ?: 'Découvrez des programmes intensifs et pratiques, conçus par des experts pour accélérer votre carrière professionnelle.' }}
                     </p>
+
+                    <a href="#scroll-to-reference"
+                        class="formation-hero-enter formation-hero-enter--action group inline-flex items-center gap-3 border border-emerald-700 bg-emerald-700 px-5 py-3 text-sm font-medium text-white transition-colors hover:border-emerald-800 hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 dark:border-emerald-500 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400">
+                        Parcourir les formations
+                        <svg class="size-4 transition-transform duration-200 group-hover:translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7 7 7 7-7" />
+                        </svg>
+                    </a>
                 </div>
 
-                {{-- PANNEAU D'INFORMATION ET STATISTIQUES --}}
-                <div class="w-full lg:col-span-5 transition-all duration-700 delay-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                    :class="shown ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8'">
-                    <div
-                        class="group relative overflow-hidden rounded-3xl border border-white/40 bg-white/40 p-8 shadow-2xl shadow-emerald-500/5 backdrop-blur-xl transition-all duration-500 hover:border-emerald-500/30 dark:border-zinc-700/50 dark:bg-zinc-900/50 dark:shadow-emerald-900/10">
+                {{-- Motif d'apprentissage : livre ouvert et symbole de formation --}}
+                <div class="formation-hero-enter formation-hero-enter--visual w-full lg:col-span-5">
+                    <div class="relative mx-auto aspect-[4/3] w-full max-w-[34rem]">
+                        <div class="absolute inset-[8%] rounded-[2rem] bg-emerald-100/70 blur-2xl dark:bg-emerald-900/25"></div>
+                        <div class="absolute inset-[7%] rounded-2xl border border-emerald-900/10 bg-white/65 dark:border-emerald-100/10 dark:bg-zinc-900/45"></div>
 
-                        {{-- Effet reflet glassmorphism --}}
-                        <div
-                            class="absolute inset-0 bg-gradient-to-tr from-white/10 to-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 dark:from-white/5 dark:to-transparent">
+                        <svg class="absolute inset-0 h-full w-full" viewBox="0 0 520 400" fill="none" aria-hidden="true">
+                            <circle cx="260" cy="200" r="151" stroke="currentColor" class="text-emerald-900/10 dark:text-emerald-100/10" />
+                            <circle cx="260" cy="200" r="174" stroke="currentColor" stroke-dasharray="2 9" class="text-emerald-700/25 dark:text-emerald-300/20" />
+                            <circle cx="424" cy="106" r="5" fill="currentColor" class="text-teal-500" />
+                            <circle cx="99" cy="287" r="4" fill="currentColor" class="text-emerald-500" />
+
+                            <path d="m260 81 116 52-116 52-116-52 116-52Z" fill="#047857" />
+                            <path d="m260 93 88 40-88 40-88-40 88-40Z" fill="#10b981" />
+                            <path d="M207 157v31c0 30 106 30 106 0v-31" stroke="#047857" stroke-width="7" stroke-linecap="round" />
+                            <path d="M376 133v65" stroke="#047857" stroke-width="6" stroke-linecap="round" />
+                            <circle cx="376" cy="204" r="8" fill="#f59e0b" />
+
+                            <path d="M126 231c45-25 91-20 134 12v89c-43-32-89-37-134-12v-89Z" fill="white" class="dark:fill-zinc-900" />
+                            <path d="M260 243c43-32 89-37 134-12v89c-45-25-91-20-134 12v-89Z" fill="#ecfdf5" class="dark:fill-emerald-950" />
+                            <path d="M126 231c45-25 91-20 134 12 43-32 89-37 134-12v89c-45-25-91-20-134 12-43-32-89-37-134-12v-89Z" stroke="#047857" stroke-opacity=".55" stroke-width="3" stroke-linejoin="round" />
+                            <path d="M260 243v89" stroke="#047857" stroke-opacity=".55" stroke-width="3" />
+                            <path d="M151 254c29-11 60-8 88 7M151 278c29-11 60-8 88 7M281 261c29-14 59-17 88-8M281 285c29-14 59-17 88-8" stroke="#10b981" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" />
+                        </svg>
+
+                        <div class="absolute left-0 top-[24%] inline-flex items-center gap-3 border border-zinc-200/80 bg-white/95 px-3 py-2.5 shadow-lg shadow-zinc-900/5 dark:border-zinc-700 dark:bg-zinc-900/95">
+                            <span class="grid size-9 place-items-center bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z" />
+                                    <path stroke-linecap="round" d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" />
+                                </svg>
+                            </span>
+                            <span class="text-xs font-medium leading-4 text-zinc-700 dark:text-zinc-200">Apprendre<br>par la pratique</span>
                         </div>
 
-                        <div class="relative z-10 flex flex-col gap-8">
-                            <div class="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-2">
-                                @foreach ($this->stats as $label => $value)
-                                    <div x-data="{ hover: false }" @mouseenter="hover = true" @mouseleave="hover = false"
-                                        class="group/stat relative min-w-24 px-4 py-4 text-center transition-all duration-500 delay-{{ 300 + $loop->index * 100 }}"
-                                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'">
-
-                                        {{-- Background au survol --}}
-                                        <div class="absolute inset-0 rounded-2xl bg-emerald-500/0 transition-colors duration-300 ease-out group-hover/stat:bg-emerald-500/5 dark:group-hover/stat:bg-emerald-400/10"
-                                            aria-hidden="true"></div>
-
-                                        <div class="relative z-10 flex flex-col items-center gap-1">
-                                            <span
-                                                class="text-4xl sm:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-br from-zinc-900 to-zinc-600 dark:from-white dark:to-zinc-400 group-hover/stat:from-emerald-600 group-hover/stat:to-teal-500 dark:group-hover/stat:from-emerald-400 dark:group-hover/stat:to-teal-300 transition-all duration-300">
-                                                {{ $value }}
-                                            </span>
-                                            <span
-                                                class="text-xs font-bold uppercase tracking-wider text-zinc-500 group-hover/stat:text-emerald-700 transition-colors duration-300 dark:text-zinc-400 dark:group-hover/stat:text-emerald-400">
-                                                {{ $label }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
+                        <div class="absolute bottom-[16%] right-0 inline-flex items-center gap-3 border border-zinc-200/80 bg-white/95 px-3 py-2.5 shadow-lg shadow-zinc-900/5 dark:border-zinc-700 dark:bg-zinc-900/95">
+                            <span class="grid size-9 place-items-center bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m12 3 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 3Z" />
+                                </svg>
+                            </span>
+                            <span class="text-xs font-medium leading-4 text-zinc-700 dark:text-zinc-200">Savoirs utiles<br>et durables</span>
                         </div>
                     </div>
                 </div>

@@ -22,7 +22,7 @@
                 {{ $this->about->testimonial_title ?? 'Témoignages' }}
             </span>
             <h2
-                class="mt-4 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+                class="mt-4 text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl lg:text-4xl dark:text-white">
                 {{ $this->about->testimonial_subtitle ?? 'Ce que disent' }}<br />
                 <span class="bg-linear-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">nos clients et partenaires</span>
             </h2>

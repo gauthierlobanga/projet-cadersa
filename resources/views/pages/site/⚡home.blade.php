@@ -172,8 +172,7 @@ new #[Layout('layouts::main')] class extends Component {
 
                 <div x-ref="author" class="mt-4 flex items-center gap-3">
                     <div class="h-px w-16 bg-emerald-500/80"></div>
-                    <p
-                        class="font-sans text-2xl font-bold tracking-tight text-emerald-300 lg:text-3xl">
+                    <p class="font-sans text-2xl font-bold tracking-tight text-emerald-300 lg:text-3xl">
                         {{ $this->about->author_home ?: '' }}
                     </p>
                     <div class="h-px w-16 bg-emerald-500/80 hidden sm:block"></div>
@@ -398,18 +397,9 @@ new #[Layout('layouts::main')] class extends Component {
         <livewire:testimonials.testimonials />
     @endif
 
-    {{-- ========== Blog ========== --}}
-    @if ($this->stats['posts'] > 0)
-        <livewire:blog.blog />
-    @endif
-
     {{-- ========== PARTENAIRES ========== --}}
     @php $partnerCount = \App\Models\Partner::active()->count(); @endphp
     @if ($partnerCount > 0)
         <livewire:partener.partener />
     @endif
-
-
-    {{-- ========== STATISTIQUES et CONTACT ========== --}}
-    <livewire:stats.stats />
 </div>

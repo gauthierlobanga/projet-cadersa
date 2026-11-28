@@ -37,10 +37,7 @@
 @endphp
 
 <style>
-    .report-dashboard,
-    .report-dashboard *,
-    .report-dashboard *::before,
-    .report-dashboard *::after {
+    .report-dashboard canvas {
         animation: none !important;
         transition: none !important;
     }
@@ -338,8 +335,7 @@
         <section id="bibliotheque-rapports"
             class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-none dark:border-slate-800 dark:bg-slate-900"
             aria-labelledby="report-library-heading">
-            <div
-                class="flex flex-col gap-5 border-b border-slate-200 px-5 py-5 dark:border-slate-800 sm:px-6 sm:py-6 lg:flex-row lg:items-end lg:justify-between">
+            <div class="border-b border-slate-200 px-5 py-5 dark:border-slate-800 sm:px-6 sm:py-6">
                 <div>
                     <p
                         class="text-xs font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400">
@@ -349,44 +345,86 @@
                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Les filtres s’appliquent aux trois
                         tableaux ci-dessous.</p>
                 </div>
-                <div class="grid gap-3 sm:grid-cols-2 lg:min-w-[38rem] lg:grid-cols-3">
-                    <div class="sm:col-span-2 lg:col-span-1">
-                        <label for="report-search"
-                            class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Rechercher un
-                            rapport</label>
-                        <flux:input id="report-search" wire:model.live.debounce.300ms="search" type="search"
-                            placeholder="Titre, description, nom du fichier…" aria-label="Rechercher un rapport" />
+                <div class="mt-5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-950/55 sm:p-4">
+                    <form wire:submit="applyFilters">
+                    <div wire:loading.flex wire:target="search, format, year, sort, applyFilters"
+                        class="mb-3 items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                        <span class="size-3.5 animate-spin rounded-full border-2 border-emerald-600/30 border-t-emerald-600 dark:border-emerald-300/30 dark:border-t-emerald-300"></span>
+                        Mise à jour des rapports…
                     </div>
-                    <div>
-                        <label for="report-format"
-                            class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Filtrer par
-                            format</label>
-                        <flux:select id="report-format" wire:model.live="format" aria-label="Filtrer par format">
-                            <option value="">Tous les formats</option>
-                            <option value="pdf">PDF</option>
-                            <option value="word">Word</option>
-                            <option value="excel">Excel</option>
-                        </flux:select>
+                    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                        <div class="sm:col-span-2 xl:col-span-2">
+                            <label for="report-search"
+                                class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Rechercher un rapport</label>
+                            <flux:input id="report-search" :value="$search"
+                                wire:model.live.debounce.350ms="search" type="search" icon="magnifying-glass"
+                                clearable maxlength="120"
+                                input:class="rounded-lg! border-slate-200! bg-white! shadow-sm! transition duration-150 focus:border-emerald-500! focus:ring-4 focus:ring-emerald-500/10! dark:border-slate-700! dark:bg-slate-900! dark:text-slate-100!"
+                                placeholder="Titre, description, fichier ou projet…"
+                                aria-label="Rechercher un rapport" />
+                        </div>
+                        <div>
+                            <label for="report-format"
+                                class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Format</label>
+                            <flux:select id="report-format" wire:model.live="format"
+                                class="w-full! rounded-lg! border-slate-200! bg-white! text-slate-700! shadow-sm! transition duration-150 focus:border-emerald-500! focus:ring-4 focus:ring-emerald-500/10! dark:border-slate-700! dark:bg-slate-900! dark:text-slate-100!"
+                                aria-label="Filtrer par format">
+                                <option value="" @selected($format === '')>Tous les formats</option>
+                                <option value="pdf" @selected($format === 'pdf')>PDF</option>
+                                <option value="word" @selected($format === 'word')>Word</option>
+                                <option value="excel" @selected($format === 'excel')>Excel</option>
+                            </flux:select>
+                        </div>
+                        <div>
+                            <label for="report-year"
+                                class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Année</label>
+                            <flux:select id="report-year" wire:model.live="year"
+                                class="w-full! rounded-lg! border-slate-200! bg-white! text-slate-700! shadow-sm! transition duration-150 focus:border-emerald-500! focus:ring-4 focus:ring-emerald-500/10! dark:border-slate-700! dark:bg-slate-900! dark:text-slate-100!"
+                                aria-label="Filtrer par année">
+                                @foreach ($availableYears as $availableYear)
+                                    <option value="{{ $availableYear }}" @selected((string) $year === (string) $availableYear)>
+                                        {{ $availableYear }}</option>
+                                @endforeach
+                            </flux:select>
+                        </div>
+                        <div>
+                            <label for="report-sort"
+                                class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Trier par</label>
+                            <flux:select id="report-sort" wire:model.live="sort"
+                                class="w-full! rounded-lg! border-slate-200! bg-white! text-slate-700! shadow-sm! transition duration-150 focus:border-emerald-500! focus:ring-4 focus:ring-emerald-500/10! dark:border-slate-700! dark:bg-slate-900! dark:text-slate-100!"
+                                aria-label="Trier les rapports">
+                                <option value="newest" @selected($sort === 'newest')>Plus récents</option>
+                                <option value="oldest" @selected($sort === 'oldest')>Plus anciens</option>
+                                <option value="title_asc" @selected($sort === 'title_asc')>Titre : A à Z</option>
+                                <option value="title_desc" @selected($sort === 'title_desc')>Titre : Z à A</option>
+                            </flux:select>
+                        </div>
                     </div>
-                    <div>
-                        <label for="report-year"
-                            class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Filtrer par
-                            année</label>
-                        <flux:select id="report-year" wire:model.live="year" aria-label="Filtrer par année">
-                            @foreach ($availableYears as $availableYear)
-                                <option value="{{ $availableYear }}">{{ $availableYear }}</option>
-                            @endforeach
-                        </flux:select>
-                    </div>
-                    @if (filled($search) || filled($format) || (string) $year !== (string) now()->year)
-                        <div class="sm:col-span-2 lg:col-span-3">
-                            <button type="button" wire:click="clearFilters"
-                                class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-950/60">
-                                <flux:icon name="x-mark" class="size-3.5" />
-                                Effacer la recherche et les filtres
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-3 dark:border-slate-800">
+                        <p class="text-xs text-slate-500 dark:text-slate-400">La recherche et le tri s’appliquent aux trois tableaux.</p>
+                        <div class="flex flex-wrap items-center gap-2">
+                            @if (filled($search) || filled($format) || (string) $year !== (string) now()->year || $sort !== 'newest')
+                                <a href="{{ route('dashboard.reports') }}" wire:navigate
+                                    class="inline-flex items-center gap-1.5 border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm transition-colors hover:border-slate-300 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">
+                                    <flux:icon name="x-mark" class="size-3.5" />
+                                    Effacer
+                                </a>
+                            @endif
+                            <button type="submit"
+                                wire:loading.attr="disabled" wire:target="applyFilters"
+                                class="inline-flex items-center gap-2 border border-emerald-700 bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:border-emerald-800 hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-wait disabled:opacity-70 dark:border-emerald-500 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">
+                                <span wire:loading.remove wire:target="applyFilters">Appliquer</span>
+                                <span wire:loading wire:target="applyFilters" class="inline-flex items-center gap-2">
+                                    <span class="size-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white dark:border-slate-950/40 dark:border-t-slate-950"></span>
+                                    Chargement
+                                </span>
+                                <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 10h13m-5-5 5 5-5 5" />
+                                </svg>
                             </button>
                         </div>
-                    @endif
+                    </div>
+                    </form>
                 </div>
             </div>
 

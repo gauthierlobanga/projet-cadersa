@@ -111,6 +111,16 @@ test('report search and format and year filters narrow every period table', func
     ]);
 
     Report::factory()->create([
+        'title' => 'Alpha annual report',
+        'report_year' => now()->year,
+    ]);
+
+    Report::factory()->create([
+        'title' => 'Zulu annual report',
+        'report_year' => now()->year,
+    ]);
+
+    Report::factory()->create([
         'title' => 'Rapport partenariat annuel',
         'report_year' => now()->year,
         'file_type' => Report::TYPE_WORD,
@@ -145,6 +155,16 @@ test('report search and format and year filters narrow every period table', func
 
     $this->actingAs(User::factory()->create(['email_verified_at' => now()]));
 
+    $this->get(route('dashboard.reports', [
+        'q' => 'rapport annuel',
+        'year' => (string) now()->year,
+    ]))
+        ->assertOk()
+        ->assertSee('Rapport PDF annuel')
+        ->assertSee('Rapport partenariat annuel')
+        ->assertDontSee('Rapport Word trimestriel')
+        ->assertDontSee('Bulletin mensuel');
+
     Livewire::test(ReportDashboard::class)
         ->set('year', (string) now()->year)
         ->set('format', Report::TYPE_WORD)
@@ -160,7 +180,17 @@ test('report search and format and year filters narrow every period table', func
         ->call('clearFilters')
         ->assertSet('search', '')
         ->assertSet('format', '')
-        ->assertSet('year', (string) now()->year);
+        ->assertSet('year', (string) now()->year)
+        ->set('search', '  rapport   annuel ')
+        ->call('applyFilters')
+        ->assertSet('search', 'rapport annuel')
+        ->assertSee('Rapport PDF annuel')
+        ->assertSee('Rapport partenariat annuel')
+        ->assertDontSee('Rapport Word trimestriel')
+        ->call('clearFilters')
+        ->set('sort', 'title_asc')
+        ->assertSet('sort', 'title_asc')
+        ->assertSeeInOrder(['Alpha annual report', 'Zulu annual report']);
 });
 
 test('user profile fields accept telephone and email verification mass assignment', function () {

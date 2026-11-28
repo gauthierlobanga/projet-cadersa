@@ -21,6 +21,8 @@ class ReportDashboard extends Component
 {
     use WithPagination;
 
+    private const SORT_OPTIONS = ['newest', 'oldest', 'title_asc', 'title_desc'];
+
     #[Url(as: 'q', except: '')]
     public string $search = '';
 
@@ -29,6 +31,9 @@ class ReportDashboard extends Component
 
     #[Url(as: 'year', except: '')]
     public string $year = '';
+
+    #[Url(as: 'sort', except: 'newest')]
+    public string $sort = 'newest';
 
     #[Url(as: 'preview', except: '')]
     public string $previewId = '';
@@ -46,6 +51,12 @@ class ReportDashboard extends Component
     public function mount(): void
     {
         $this->year = filled($this->year) ? $this->year : (string) now()->year;
+        $this->search = $this->normalizeSearch($this->search);
+
+        if (! in_array($this->sort, self::SORT_OPTIONS, true)) {
+            $this->sort = 'newest';
+        }
+
         $notificationsCheckedAt = Carbon::parse(now()->toDateTimeString());
         $this->notificationsCheckedAt = $notificationsCheckedAt->toDateTimeString();
         $this->notifiedReportIds = array_values(Report::published()
@@ -57,8 +68,9 @@ class ReportDashboard extends Component
             ->all());
     }
 
-    public function updatedSearch(): void
+    public function updatedSearch(string $search): void
     {
+        $this->search = $this->normalizeSearch($search);
         $this->resetReportPages();
     }
 
@@ -73,11 +85,41 @@ class ReportDashboard extends Component
         $this->closePreview();
     }
 
+    public function updatedSort(string $sort): void
+    {
+        if (! in_array($sort, self::SORT_OPTIONS, true)) {
+            $this->sort = 'newest';
+        }
+
+        $this->resetReportPages();
+    }
+
+    public function applyFilters(): void
+    {
+        $this->search = $this->normalizeSearch($this->search);
+
+        if (! in_array($this->format, ['', Report::TYPE_PDF, Report::TYPE_WORD, Report::TYPE_EXCEL], true)) {
+            $this->format = '';
+        }
+
+        if (! in_array($this->year, $this->availableYears, true)) {
+            $this->year = (string) now()->year;
+        }
+
+        if (! in_array($this->sort, self::SORT_OPTIONS, true)) {
+            $this->sort = 'newest';
+        }
+
+        $this->resetReportPages();
+        $this->closePreview();
+    }
+
     public function clearFilters(): void
     {
         $this->search = '';
         $this->format = '';
         $this->year = (string) now()->year;
+        $this->sort = 'newest';
         $this->resetReportPages();
         $this->closePreview();
     }
@@ -248,19 +290,48 @@ class ReportDashboard extends Component
     /** @return Builder<Report> */
     protected function reportsQuery(string $periodType): Builder
     {
+        $searchTerms = preg_split('/\s+/u', trim($this->search), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
         return Report::published()
             ->where('report_year', (int) $this->year)
             ->where('period_type', $periodType)
             ->when($this->format !== '', fn (Builder $query): Builder => $query->where('file_type', $this->format))
-            ->when(trim($this->search) !== '', function (Builder $query): Builder {
-                $search = trim($this->search);
+            ->when($searchTerms !== [], function (Builder $query) use ($searchTerms): Builder {
+                return $query->where(function (Builder $query) use ($searchTerms): void {
+                    foreach ($searchTerms as $searchTerm) {
+                        $query->where(function (Builder $termQuery) use ($searchTerm): void {
+                            $term = '%'.$searchTerm.'%';
 
-                return $query->where(function (Builder $query) use ($search): void {
-                    $query->whereLike('title', '%'.$search.'%')
-                        ->orWhereLike('description', '%'.$search.'%')
-                        ->orWhereLike('original_filename', '%'.$search.'%');
+                            $termQuery->whereLike('title', $term)
+                                ->orWhereLike('description', $term)
+                                ->orWhereLike('original_filename', $term)
+                                ->orWhereHas('project', fn (Builder $projectQuery): Builder => $projectQuery
+                                    ->whereLike('title', $term));
+                        });
+                    }
                 });
             });
+    }
+
+    private function normalizeSearch(string $search): string
+    {
+        $normalizedSearch = preg_replace('/\s+/u', ' ', trim($search)) ?? '';
+
+        return mb_substr($normalizedSearch, 0, 120);
+    }
+
+    /**
+     * @param  Builder<Report>  $query
+     * @return Builder<Report>
+     */
+    private function applyReportSort(Builder $query): Builder
+    {
+        return match ($this->sort) {
+            'oldest' => $query->orderBy('published_at')->orderBy('id'),
+            'title_asc' => $query->orderBy('title')->orderByDesc('published_at')->orderBy('id'),
+            'title_desc' => $query->orderByDesc('title')->orderByDesc('published_at')->orderBy('id'),
+            default => $query->orderByDesc('published_at')->orderByDesc('id'),
+        };
     }
 
     public function render(): View
@@ -272,9 +343,9 @@ class ReportDashboard extends Component
             Report::PERIOD_QUARTERLY => 'quarterlyPage',
             Report::PERIOD_MONTHLY => 'monthlyPage',
         ] as $periodType => $pageName) {
-            $periodReports[$periodType] = $this->reportsQuery($periodType)
-                ->with('project')
-                ->orderByDesc('published_at')
+            $periodReports[$periodType] = $this->applyReportSort(
+                $this->reportsQuery($periodType)->with('project')
+            )
                 ->paginate(5, ['*'], $pageName);
         }
 

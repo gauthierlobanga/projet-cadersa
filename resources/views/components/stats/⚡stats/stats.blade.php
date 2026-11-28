@@ -1,5 +1,5 @@
 {{-- ========== STATS & CTA – Responsive, Dark/Light ========== --}}
-<section id="stats-cta" class="relative overflow-hidden bg-white dark:bg-zinc-950 py-24">
+<section id="stats-cta" class="relative overflow-hidden bg-white py-16 dark:bg-zinc-950 sm:py-20">
     {{-- Overlay subtil (mode clair : émeraude léger ; mode sombre : émeraude profond) --}}
     <div
         class="absolute inset-0 bg-linear-to-b from-emerald-50/80 to-transparent dark:from-emerald-900/20 dark:to-transparent pointer-events-none">
@@ -7,26 +7,43 @@
 
     <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {{-- En‑tête --}}
-        <div x-cloak class="mb-12 md:mb-16 max-w-3xl" x-data="cspState" x-intersect="shown = true">
-            <span
-                class="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 backdrop-blur-sm transition-all duration-300 ease-out"
-                :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
-                Quelques chiffres
-            </span>
-            <h2 class="mt-4 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-zinc-900 dark:text-white transition-all duration-300 delay-100 ease-out"
-                :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
-                {{ $this->about->impactHeading() ?: 'Des résultats concrets' }}
-            </h2>
-            @if ($this->about->impactSubtitle())
-                <p class="mt-4 md:mt-6 text-base md:text-lg leading-7 md:leading-8 text-zinc-600 dark:text-zinc-400 transition-all duration-300 delay-200 ease-out"
+        <div x-cloak class="relative isolate mb-10 max-w-5xl md:mb-12" x-data="cspState" x-intersect="shown = true">
+            <div class="pointer-events-none absolute inset-y-0 right-0 hidden w-64 overflow-hidden lg:block"
+                aria-hidden="true">
+                <div
+                    class="absolute inset-0 bg-[radial-gradient(circle_at_65%_50%,rgba(16,185,129,0.10),transparent_65%)]">
+                </div>
+                <svg class="absolute inset-0 h-full w-full text-emerald-700/15 dark:text-emerald-300/15"
+                    viewBox="0 0 256 160" fill="none">
+                    <circle cx="174" cy="80" r="26" stroke="currentColor" />
+                    <circle cx="174" cy="80" r="48" stroke="currentColor" stroke-dasharray="2 6" />
+                    <circle cx="174" cy="80" r="68" stroke="currentColor" stroke-dasharray="1 8" />
+                    <path d="M126 80h96M174 32v96" stroke="currentColor" stroke-dasharray="3 6" />
+                    <circle cx="174" cy="80" r="4" fill="currentColor" />
+                </svg>
+            </div>
+
+            <div class="relative z-10 max-w-3xl">
+                <span
+                    class="inline-block border border-emerald-200/80 bg-emerald-50/80 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-800 backdrop-blur-sm transition-all duration-300 ease-out dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300"
                     :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
-                    {{ $this->about->impactSubtitle() }}
-                </p>
-            @endif
+                    Quelques chiffres
+                </span>
+                <h2 class="mt-4 text-2xl font-semibold tracking-tight text-zinc-900 transition-all duration-300 delay-100 ease-out dark:text-white sm:text-3xl lg:text-4xl"
+                    :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+                    {{ $this->about->impactHeading() ?: 'Des résultats concrets' }}
+                </h2>
+                @if ($this->about->impactSubtitle())
+                    <p class="mt-3 max-w-2xl text-sm leading-6 text-zinc-600 transition-all duration-300 delay-200 ease-out dark:text-zinc-400 sm:text-base sm:leading-7"
+                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+                        {{ $this->about->impactSubtitle() }}
+                    </p>
+                @endif
+            </div>
         </div>
 
         {{-- Statistiques --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             @php
                 $stats = collect($this->about->getImpactStats())
                     ->map(function ($stat) {
@@ -49,23 +66,26 @@
                     class="transition-all duration-300 ease-out" style="transition-delay: {{ $index * 100 }}ms">
 
                     <div
-                        class="group relative h-full overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/90 p-5 shadow-sm ring-1 ring-transparent transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-100/40 hover:ring-emerald-100 dark:border-zinc-700/70 dark:bg-zinc-900/90 dark:hover:border-emerald-700/60 dark:hover:shadow-emerald-950/30 dark:hover:ring-emerald-900/40">
-                        <div class="pointer-events-none absolute -right-8 -top-8 size-24 rounded-full bg-emerald-400/10 blur-2xl transition-opacity duration-300 group-hover:opacity-100 dark:bg-emerald-400/10"></div>
+                        class="group relative h-full overflow-hidden rounded-md border border-zinc-200/80 bg-white/90 p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-100/30 dark:border-zinc-700/70 dark:bg-zinc-900/90 dark:hover:border-emerald-700/60 dark:hover:shadow-emerald-950/20">
+                        <div
+                            class="pointer-events-none absolute -right-8 -top-8 size-24 rounded-full bg-emerald-400/10 blur-2xl transition-opacity duration-300 group-hover:opacity-100 dark:bg-emerald-400/10">
+                        </div>
 
                         {{-- En-tête : visuel à gauche, valeur à droite --}}
                         @php
                             $statImageUrl = $this->about->imageUrl($stat['image_url'] ?? null);
                         @endphp
-                        <div class="relative flex min-h-18 items-center justify-start gap-3 border-b border-zinc-200/80 pb-4 dark:border-zinc-700/70">
+                        <div
+                            class="relative flex min-h-18 items-center justify-start gap-3 border-b border-zinc-200/80 pb-4 dark:border-zinc-700/70">
                             @if ($statImageUrl)
-                                <div class="size-16 shrink-0 overflow-hidden rounded-xl bg-zinc-100 shadow-sm ring-1 ring-black/5 dark:bg-zinc-800 dark:ring-white/10">
+                                <div class="size-14 shrink-0 overflow-hidden rounded-md bg-transparent">
                                     <img src="{{ $statImageUrl }}" alt="{{ $stat['label'] }}"
-                                        class="h-full w-full object-cover" loading="lazy">
+                                        class="h-full w-full rounded-md object-contain" loading="lazy">
                                 </div>
                             @else
                                 <div
-                                    class="flex size-16 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 shadow-sm ring-1 ring-emerald-100 transition group-hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20 dark:group-hover:bg-emerald-500/20">
-                                    <svg class="size-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    class="flex size-14 shrink-0 items-center justify-center rounded border-emerald-200/70 bg-transparent text-emerald-700 transition group-hover:border-emerald-400 dark:border-emerald-800/70 dark:text-emerald-300 dark:group-hover:border-emerald-600">
+                                    <svg class="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                                             d="{{ $stat['icon'] }}" />
                                     </svg>
@@ -73,19 +93,21 @@
                             @endif
 
                             <div class="min-w-0 text-left">
-                                <div class="mb-1 inline-flex items-center gap-1.5 text-2xs font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">
-                                    <span class="size-1.5 rounded-full bg-emerald-500"></span>
+                                <div
+                                    class="mb-1 inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400">
+                                    <span class="size-1 rounded-full bg-emerald-500"></span>
                                     Impact
                                 </div>
 
-                                <div class="text-3xl font-black tracking-tight text-zinc-950 sm:text-4xl dark:text-white"
+                                <div class="text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl dark:text-white"
                                     x-text="shown ? formatValue(count) : targetRaw"></div>
                             </div>
                         </div>
 
                         {{-- Corps : titre et description --}}
                         <div class="relative flex min-h-24 flex-1 flex-col justify-start pt-4">
-                            <div class="text-sm font-bold leading-snug text-zinc-800 dark:text-zinc-100">{{ $stat['label'] }}</div>
+                            <div class="text-sm font-semibold leading-snug text-zinc-800 dark:text-zinc-100">
+                                {{ $stat['label'] }}</div>
 
                             @if (!empty($stat['description']))
                                 <p class="mt-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
@@ -120,8 +142,8 @@
                                     {!! $highlightText !!}
                                 @endif
                             @else
-                                <p>Échangeons sur vos besoins en développement rural, sécurité alimentaire, nutrition
-                                    ou formation. Notre équipe vous répondra dans les meilleurs délais.</p>
+                                <p>Parlons de vos besoins en agriculture durable, sécurité alimentaire, nutrition ou
+                                    formation communautaire. Notre équipe vous répondra rapidement.</p>
                             @endif
                         </div>
                     </div>

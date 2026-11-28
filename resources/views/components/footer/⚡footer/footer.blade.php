@@ -13,7 +13,7 @@
         </div>
     </div>
 
-    <div x-data="footerScrollReveal" x-ref="scrollWrapper" class="relative z-10 px-5 pt-4 pb-4 sm:px-8 sm:pt-10">
+    <div x-data="footerScrollReveal" x-ref="scrollWrapper" class="relative z-10 px-5 pt-4 pb-2 sm:px-8 sm:pt-10 sm:pb-2">
 
         {{-- Zone Supérieure : Logo + Description --}}
         <div class="flex flex-col items-start justify-between gap-8 sm:flex-row">
@@ -178,49 +178,36 @@
                 </div>
             </div>
         </div>
-        {{-- Copyright & Crédits --}}
+        {{-- Copyright et crédits --}}
         <div
-            class="my-8 flex flex-col items-center justify-between gap-4 border-t border-zinc-200/60 pt-4 dark:border-zinc-700/60 sm:flex-row">
-
-            {{-- Copyright + citation affichée en permanence --}}
-            <div class="w-full max-w-xl text-sm text-zinc-500 dark:text-zinc-400">
-                <p>
-                    &copy; {{ date('Y') }} {{ $this->appName }}. {{ $footerCopyright }}
-                </p>
-                @php
-                    $aboutSettings = app(\App\Settings\AboutSettings::class);
-                    $footerCitation = trim(
-                        $aboutSettings->citation_footer ?:
-                        'Vivre c’est reconnaître ses semblables créés à l’image de Dieu. — Prof. Dr Bernard HANGI',
-                    );
-                    $citationParts = preg_split('/\s+—\s+/', $footerCitation, 2);
-                    $footerQuote = trim($citationParts[0] ?? $footerCitation);
-                    $footerAuthor = trim($citationParts[1] ?? '');
-                @endphp
-                @if ($footerQuote)
-                    <blockquote
-                        class="mt-2 relative overflow-hidden rounded-2xl border border-zinc-200/70 dark:border-zinc-700/60 bg-white/60 dark:bg-zinc-900/40 backdrop-blur-sm p-6 text-pretty">
-                        <svg class="absolute right-5 top-5 h-10 w-10 text-emerald-500/10" fill="currentColor"
-                            viewBox="0 0 32 32">
-                            <path
-                                d="M9 8C5 8 3 11 3 15c0 4 2 7 6 9l2-2c-2-1-4-3-4-6h5V8H9zm14 0c-4 0-6 3-6 7 0 4 2 7 6 9l2-2c-2-1-4-3-4-6h5V8h-3z" />
-                        </svg>
-                        <p class="text-base leading-6 italic text-zinc-700 dark:text-zinc-300">
-                            {{ $footerQuote }}
-                        </p>
-                        @if ($footerAuthor)
-                            <footer class="mt-6 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-                                — {{ $footerAuthor }}
-                            </footer>
-                        @endif
-                    </blockquote>
-                @endif
-            </div>
-
-            {{-- Mentions de droits d’auteur --}}
-            <p style="min-height: 2.75rem;" class="flex shrink-0 items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400" role="contentinfo">
-                © {{ now()->year }} {{ $this->appName }}. Tous droits réservés.
+            class="mt-8 mb-0 grid grid-cols-1 items-center gap-2 border-t border-zinc-200/60 pt-3 text-center dark:border-zinc-700/60 md:grid-cols-[1fr_auto_1fr] md:text-left">
+            <p class="min-w-0 text-sm text-zinc-500 dark:text-zinc-400 md:justify-self-start" role="contentinfo">
+                © {{ now()->year }} {{ $this->appName ?: config('app.name', 'Cadersa-ASBL') }}.
+                {{ $footerCopyright ?: 'Tous droits réservés.' }}
             </p>
+
+            <p class="flex shrink-0 items-center justify-center gap-2 text-center text-sm text-zinc-500 dark:text-zinc-400 md:justify-self-center">
+                <span class="flex items-center gap-1">
+                    <span>Site réalisé </span>
+                    <span>par</span>
+                </span>
+                <a href="{{ $this->developerUrl }}" target="_blank" rel="external noopener noreferrer"
+                    aria-label="{{ $this->developerName }}"
+                    class="group relative inline-flex items-center transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 rounded-sm">
+                    <span class="flex items-center gap-0.5 font-medium">
+                        <span
+                            class="text-amber-500 transition-transform duration-300 ease-out group-hover:-translate-x-0.5 group-hover:text-emerald-500">{</span>
+                        <span
+                            class="text-zinc-900 dark:text-zinc-200 transition-colors duration-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400">{{ $this->developerName }}</span>
+                        <span
+                            class="text-amber-500 transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:text-emerald-500">}</span>
+                    </span>
+                    <span
+                        class="absolute -bottom-1 left-0 h-[1.5px] w-full origin-right scale-x-0 bg-emerald-500 transition-transform duration-300 ease-out will-change-transform group-hover:origin-left group-hover:scale-x-100"></span>
+                </a>
+            </p>
+
+            <span class="hidden md:block" aria-hidden="true"></span>
         </div>
     </div>
 </flux:footer>

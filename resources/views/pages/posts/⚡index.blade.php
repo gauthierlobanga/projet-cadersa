@@ -51,9 +51,8 @@ new #[Layout('layouts::main')] class extends Component {
 
     private function applyPostFilters(Builder $query): Builder
     {
-        return $query
+        return $this->applyPublicPostVisibility($query)
             ->with(['user', 'categories', 'media'])
-            ->published()
             ->when($this->category, fn (Builder $query): Builder => $query->whereHas(
                 'categories',
                 fn (Builder $categoryQuery): Builder => $categoryQuery->where('slug', $this->category)
@@ -63,6 +62,13 @@ new #[Layout('layouts::main')] class extends Component {
             ->when($this->sort === 'name-asc', fn (Builder $query): Builder => $query->orderBy('title'))
             ->when($this->sort === 'name-desc', fn (Builder $query): Builder => $query->orderByDesc('title'))
             ->when($this->sort === 'newest', fn (Builder $query): Builder => $query->latest('published_at'));
+    }
+
+    private function applyPublicPostVisibility(Builder $query): Builder
+    {
+        return $query
+            ->published()
+            ->whereHas('categories', fn (Builder $categoryQuery): Builder => $categoryQuery->where('est_active', true));
     }
 
     public function updatedSearch(string $value): void
@@ -95,15 +101,6 @@ new #[Layout('layouts::main')] class extends Component {
         $this->resetPage();
     }
 
-    public function getStatsProperty(): array
-    {
-        return [
-            'Articles' => Post::published()->count(),
-            'Catégories' => PostCategory::count(),
-            'Auteurs' => Post::published()->distinct('user_id')->count('user_id'),
-        ];
-    }
-
     public function getAboutProperty(): AboutSettings
     {
         return app(AboutSettings::class);
@@ -113,102 +110,79 @@ new #[Layout('layouts::main')] class extends Component {
 
 <div class="min-h-screen bg-zinc-50 dark:bg-zinc-950">
     {{-- ========== HEADER ========== --}}
-    <section x-cloak class="relative overflow-hidden bg-[#fafaf9] py-18 sm:py-24 lg:py-28 dark:bg-zinc-950"
+    <section x-cloak class="relative isolate overflow-hidden bg-[#fbfcfb] py-16 dark:bg-zinc-950 sm:py-20 lg:py-24"
         x-data="{ shown: false }" x-intersect.once="shown = true">
 
-        {{-- Ambiance lumineuse de fond --}}
-        <div class="pointer-events-none absolute inset-0 z-0">
-            <div
-                class="absolute -top-40 right-0 h-150 w-150 rounded-full bg-linear-to-br from-emerald-200/20 to-teal-100/0 blur-3xl dark:from-emerald-500/5 dark:to-transparent">
-            </div>
-            <div
-                class="absolute -bottom-20 -left-20 h-125 w-125 rounded-full bg-linear-to-tr from-zinc-200/40 to-emerald-100/0 blur-3xl dark:from-zinc-900/50 dark:to-transparent">
-            </div>
-            <div
-                class="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-size-[14px_24px] mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]">
-            </div>
+        <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <div class="absolute -right-40 -top-44 size-[34rem] rounded-full bg-emerald-100/70 blur-3xl dark:bg-emerald-950/40"></div>
+            <div class="absolute -bottom-52 left-1/4 size-[28rem] rounded-full bg-teal-50/90 blur-3xl dark:bg-teal-950/30"></div>
         </div>
 
         <div class="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
-            <div class="grid grid-cols-1 items-start gap-16 lg:grid-cols-12 lg:gap-24">
+            <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
 
                 {{-- BLOC TEXTE PRINCIPAL --}}
-                <div class="flex flex-col items-start gap-6 lg:col-span-7">
-                    <div class="inline-flex items-center gap-2.5 rounded border border-zinc-200 bg-white/80 px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.15em] text-zinc-500 shadow-[0_1px_2px_rgba(0,0,0,0.02)] backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-400"
+                <div class="flex flex-col items-start gap-6 lg:col-span-7 lg:py-8">
+                    <div class="inline-flex items-center gap-2 border border-emerald-200 bg-white/85 px-3 py-1.5 text-xs font-medium tracking-wide text-emerald-800 backdrop-blur-sm transition-all duration-300 dark:border-emerald-900 dark:bg-zinc-900/80 dark:text-emerald-300"
                         :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'">
-                        <div class="flex items-center gap-1.5">
-                            @svg('heroicon-o-book-open', 'h-5 w-6 text-emerald-600 dark:text-emerald-400')
-                            {!! $this->about->blog_hero_badge !!}
-                        </div>
+                        @svg('heroicon-o-book-open', 'size-4 text-emerald-700 dark:text-emerald-400')
+                        {{ $this->about->blog_hero_badge ?: 'Actualités & terrain' }}
                     </div>
 
-                    <h1 class="text-pretty text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-zinc-950 font-serif dark:text-zinc-50 transition-all duration-500 delay-100 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                    <h1 class="max-w-2xl text-pretty text-4xl font-semibold tracking-tight text-zinc-950 transition-all duration-500 delay-100 ease-[cubic-bezier(0.16,1,0.3,1)] dark:text-zinc-50 sm:text-5xl lg:text-6xl"
                         :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
                         {!! $this->about->blog_banner_title ?:
-                            'Le pouls de <span class="relative inline-block bg-linear-to-r from-emerald-600 via-emerald-500 to-teal-600 bg-clip-text text-transparent dark:from-emerald-400 dark:via-emerald-300 dark:to-teal-400">CADERSA asbl</span>' !!}
+                            'Les actualités de <span class="relative inline-block bg-linear-to-r from-emerald-700 to-teal-600 bg-clip-text text-transparent dark:from-emerald-400 dark:to-teal-300">CADERSA</span>' !!}
                     </h1>
 
-                    <p class="max-w-xl text-lg leading-relaxed text-zinc-600/90 dark:text-zinc-400 font-sans transition-all duration-500 delay-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                    <p class="max-w-xl text-base leading-7 text-zinc-600 transition-all duration-500 delay-200 ease-[cubic-bezier(0.16,1,0.3,1)] dark:text-zinc-400 sm:text-lg sm:leading-8"
                         :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
                         {!! $this->about->blog_banner_subtitle ?:
                             'Plongez au cœur de nos actions : <span class="font-medium text-zinc-950 dark:text-zinc-100">formations, résultats terrain et innovations</span> qui façonnent un impact durable sur l\'agriculture locale.' !!}
                     </p>
+
+                    <a href="#scroll-to-reference"
+                        class="group inline-flex items-center gap-3 border border-emerald-700 bg-emerald-700 px-5 py-3 text-sm font-medium text-white transition-colors hover:border-emerald-800 hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 dark:border-emerald-500 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400">
+                        Découvrir les actualités
+                        <svg class="size-4 transition-transform duration-200 group-hover:translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7 7 7 7-7" />
+                        </svg>
+                    </a>
                 </div>
 
-                {{-- PANNEAU D'INFORMATION ET STATISTIQUES --}}
+                {{-- Composition éditoriale géométrique --}}
                 <div class="w-full lg:col-span-5 lg:pt-4 transition-all duration-500 delay-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
                     :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'">
-                    <div
-                        class="group relative overflow-hidden bg-white/40 p-8 transition-all duration-500 dark:border-zinc-800 dark:bg-zinc-900/40">
-                        <div class="relative z-10 flex flex-col gap-8">
-                            <div class="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-2">
-                                @foreach ($this->stats as $label => $value)
-                                    <div x-data="{ hover: false }" @mouseenter="hover = true" @mouseleave="hover = false"
-                                        class="group relative px-4 py-3 text-center transition-all duration-300 delay-{{ 300 + $loop->index * 100 }}"
-                                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
-                                        <div class="absolute inset-0 rounded-xl bg-emerald-50/80 transition duration-300 ease-out group-hover:bg-emerald-100 dark:bg-white/5 dark:group-hover:bg-emerald-500/10"
-                                            aria-hidden="true"></div>
-                                        <div class="relative z-10 flex flex-col items-center">
-                                            <span
-                                                class="text-xs font-semibold uppercase tracking-widest text-zinc-500 group-hover:text-emerald-700 transition-colors duration-300 dark:text-zinc-400 dark:group-hover:text-emerald-300">{{ $label }}</span>
-                                            <span
-                                                class="text-2xl font-bold text-zinc-900 dark:text-white">{{ $value }}</span>
-                                        </div>
-                                        <svg class="absolute top-0 left-0 h-2.5 text-emerald-400 transition-transform duration-300 ease-out"
-                                            :class="{ '-translate-x-1 -translate-y-1': hover }" viewBox="0 0 11 11"
-                                            fill="none">
-                                            <path d="M9.5 0.5H0.5V9.5" stroke="currentColor" stroke-linecap="round" />
-                                        </svg>
-                                        <svg class="absolute bottom-0 left-0 h-2.5 -scale-y-100 text-emerald-400 transition-transform duration-300 ease-out"
-                                            :class="{ '-translate-x-1 translate-y-1': hover }" viewBox="0 0 11 11"
-                                            fill="none">
-                                            <path d="M9.5 0.5H0.5V9.5" stroke="currentColor" stroke-linecap="round" />
-                                        </svg>
-                                        <svg class="absolute top-0 right-0 h-2.5 -scale-x-100 text-emerald-400 transition-transform duration-300 ease-out"
-                                            :class="{ 'translate-x-1 -translate-y-1': hover }" viewBox="0 0 11 11"
-                                            fill="none">
-                                            <path d="M9.5 0.5H0.5V9.5" stroke="currentColor" stroke-linecap="round" />
-                                        </svg>
-                                        <svg class="absolute bottom-0 right-0 h-2.5 -scale-x-100 -scale-y-100 text-emerald-400 transition-transform duration-300 ease-out"
-                                            :class="{ 'translate-x-1 translate-y-1': hover }" viewBox="0 0 11 11"
-                                            fill="none">
-                                            <path d="M9.5 0.5H0.5V9.5" stroke="currentColor" stroke-linecap="round" />
-                                        </svg>
-                                    </div>
-                                @endforeach
+                    <div class="relative mx-auto aspect-[4/3] w-full max-w-[34rem] overflow-hidden border border-emerald-950/10 bg-[#f2f7f4] dark:border-white/10 dark:bg-zinc-900"
+                        aria-hidden="true">
+                        <div class="absolute -right-12 -top-16 size-64 rotate-12 border border-emerald-800/15 dark:border-emerald-300/15"></div>
+                        <div class="absolute -bottom-24 -left-16 size-72 rounded-full border border-teal-700/15 dark:border-teal-300/15"></div>
+
+                        <div class="absolute left-[9%] top-[13%] flex h-[72%] w-[65%] -rotate-6 flex-col border border-zinc-200 bg-white p-5 shadow-xl shadow-zinc-950/10 dark:border-zinc-700 dark:bg-zinc-950 sm:p-7">
+                            <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
+                                <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-400">CADERSA / ÉDITORIAL</span>
+                                <span class="size-2 bg-emerald-500"></span>
+                            </div>
+                            <div class="flex flex-1 flex-col justify-center">
+                                <span class="text-[10px] font-medium uppercase tracking-[0.18em] text-zinc-400">Voix du terrain</span>
+                                <p class="mt-3 max-w-52 text-xl font-semibold leading-tight tracking-tight text-zinc-900 dark:text-white sm:text-2xl">Des actions qui font avancer les communautés</p>
+                                <div class="mt-5 flex gap-2">
+                                    <span class="h-1.5 w-14 bg-emerald-600"></span>
+                                    <span class="h-1.5 w-8 bg-teal-300"></span>
+                                    <span class="h-1.5 w-5 bg-zinc-200 dark:bg-zinc-700"></span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                                <span class="text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400">Actualités & initiatives</span>
+                                <span class="size-7 border border-emerald-700/20 bg-emerald-50 dark:border-emerald-300/20 dark:bg-emerald-950"></span>
                             </div>
                         </div>
-                        <div
-                            class="absolute top-3 left-3 size-1.5 border-t border-l border-zinc-300 opacity-40 dark:border-zinc-700">
-                        </div>
-                        <div
-                            class="absolute top-3 right-3 size-1.5 border-t border-r border-zinc-300 opacity-40 dark:border-zinc-700">
-                        </div>
-                        <div
-                            class="absolute bottom-3 left-3 size-1.5 border-b border-l border-zinc-300 opacity-40 dark:border-zinc-700">
-                        </div>
-                        <div
-                            class="absolute bottom-3 right-3 size-1.5 border-b border-r border-zinc-300 opacity-40 dark:border-zinc-700">
+
+                        <div class="absolute bottom-[12%] right-[8%] grid size-[27%] rotate-6 place-items-center bg-emerald-800 text-white shadow-lg shadow-emerald-950/20 dark:bg-emerald-500 dark:text-zinc-950">
+                            <svg class="size-9 sm:size-12" viewBox="0 0 48 48" fill="none">
+                                <path d="M12 36V12h5l14 17V12h5v24h-5L17 19v17h-5Z" fill="currentColor" />
+                                <path d="M5 43h38" stroke="currentColor" stroke-opacity=".35" />
+                            </svg>
                         </div>
                     </div>
                 </div>
@@ -413,19 +387,15 @@ new #[Layout('layouts::main')] class extends Component {
                             <div
                                 class="relative overflow-hidden ring-1 ring-zinc-200 transition duration-500 ease-out group-hover:ring-emerald-300 dark:ring-zinc-700 dark:group-hover:ring-emerald-700">
                                 @if ($post->hasMedia('featured'))
-                                    <img loading="eager" decoding="async"
+                                    <img loading="lazy" decoding="async"
                                         src="{{ $post->getFirstMediaUrl('featured', 'card') }}"
                                         alt="{{ $post->title }}"
-                                        class="aspect-video w-full object-cover transition duration-300 ease-out group-hover:scale-105"
-                                        loading="eager" />
+                                        class="aspect-video w-full object-cover transition duration-300 ease-out group-hover:scale-105" />
                                 @else
-                                    <div
-                                        class="flex aspect-video w-full items-center justify-center bg-zinc-100 text-zinc-400 dark:bg-zinc-800">
-                                        <svg class="h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                        </svg>
-                                    </div>
+                                    <img loading="lazy" decoding="async"
+                                        src="{{ asset('images/cadersa/field-team.png') }}"
+                                        alt="Activités de terrain de CADERSA"
+                                        class="aspect-video w-full object-cover transition duration-300 ease-out group-hover:scale-105" />
                                 @endif
                             </div>
 
@@ -524,10 +494,15 @@ new #[Layout('layouts::main')] class extends Component {
                                                 d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9.5a2 2 0 00-2-2h-2" />
                                         </svg>
                                     </div>
-                                    <h3 class="text-xl font-bold text-zinc-900 dark:text-white">Aucun article trouvé</h3>
+                                    <h3 class="text-xl font-bold text-zinc-900 dark:text-white">
+                                        {{ $search || $category || $sort !== 'newest' ? 'Aucun article trouvé' : 'Aucune publication pour le moment' }}
+                                    </h3>
                                     <p class="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                                        Il n'y a pas encore d'article correspondant à cette recherche. Essayez d'ajuster vos
-                                        filtres ou votre terme de recherche.
+                                        @if ($search || $category || $sort !== 'newest')
+                                            Aucun article ne correspond à cette recherche. Essayez d'ajuster vos filtres ou votre terme de recherche.
+                                        @else
+                                            Les actualités et les activités de CADERSA seront publiées ici. Revenez bientôt.
+                                        @endif
                                     </p>
                                     @if ($search || $category || $sort !== 'newest')
                                         <button wire:click="clearFilters"

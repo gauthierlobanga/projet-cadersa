@@ -6,10 +6,8 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Attributes\Transition;
 use Livewire\WithPagination;
-use App\Settings\SettingApp;
 use App\Settings\AboutSettings;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Storage;
 
 new #[Layout('layouts::main')] class extends Component {
     use \Livewire\WithPagination;
@@ -94,16 +92,10 @@ new #[Layout('layouts::main')] class extends Component {
     public function getStatsProperty(): array
     {
         return [
-            'projets' => Project::active()->count(),
-            'en_cours' => Project::active()->where('status', 'ongoing')->count(),
-            'termines' => Project::active()->where('status', 'completed')->count(),
+            'Projets' => Project::active()->count(),
+            'En cours' => Project::active()->where('status', 'ongoing')->count(),
+            'Terminés' => Project::active()->where('status', 'completed')->count(),
         ];
-    }
-
-    public function getHeroImageProperty(): string
-    {
-        $settings = app(SettingApp::class);
-        return $settings->logoUrl() ?? Storage::url('images/cadersa-logo.png');
     }
 
     public function getAboutProperty(): AboutSettings
@@ -115,86 +107,98 @@ new #[Layout('layouts::main')] class extends Component {
 
 <div class="min-h-screen bg-zinc-50 dark:bg-zinc-950">
     {{-- ==================== HERO ==================== --}}
-    <section wire:cloak
-        class="relative flex flex-col items-start gap-x-10 gap-y-8 overflow-hidden border-b border-zinc-200 px-5 py-10 xs:px-8 sm:py-16 lg:px-15 lg:py-20 dark:border-zinc-800 max-w-7xl mx-auto"
+    <section wire:cloak class="relative isolate overflow-hidden bg-[#fbfcfb] py-16 dark:bg-zinc-950 sm:py-20 lg:py-24"
         x-data="{ shown: false }" x-intersect.once="shown = true">
-
-        {{-- Ambiance lumineuse de fond --}}
-        <div class="pointer-events-none absolute inset-0 z-0">
-            <div
-                class="absolute -top-40 right-0 h-150 w-150 rounded-full bg-linear-to-br from-emerald-200/20 to-teal-100/0 blur-3xl dark:from-emerald-500/5 dark:to-transparent">
-            </div>
-            <div
-                class="absolute -bottom-20 -left-20 h-125 w-125 rounded-full bg-linear-to-tr from-zinc-200/40 to-emerald-100/0 blur-3xl dark:from-zinc-900/50 dark:to-transparent">
-            </div>
-            <div
-                class="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-size-[14px_24px] mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]">
-            </div>
+        <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <div class="absolute -right-40 -top-44 size-[34rem] rounded-full bg-emerald-100/70 blur-3xl dark:bg-emerald-950/40"></div>
+            <div class="absolute -bottom-52 left-1/4 size-[28rem] rounded-full bg-teal-50/90 blur-3xl dark:bg-teal-950/30"></div>
         </div>
 
-        {{-- Contenu principal (à gauche) --}}
-        <div class="relative z-10 w-full max-w-3xl">
-            {{-- Badge --}}
-            <div class="inline-flex items-center gap-2.5 rounded-full border border-zinc-200 bg-white/80 px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.15em] text-zinc-500 shadow-[0_1px_2px_rgba(0,0,0,0.02)] backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-400"
-                :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'">
-                <span class="relative flex h-1.5 w-1.5">
-                    <span
-                        class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                    <span
-                        class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>
-                </span>
-                Projets
-            </div>
+        <div class="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
+            <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+                <div class="flex flex-col items-start gap-6 lg:col-span-7 lg:py-8">
+                    <div class="inline-flex items-center gap-2 border border-emerald-200 bg-white/85 px-3 py-1.5 text-xs font-medium tracking-wide text-emerald-800 backdrop-blur-sm transition-all duration-300 dark:border-emerald-900 dark:bg-zinc-900/80 dark:text-emerald-300"
+                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'">
+                        @svg('heroicon-o-rectangle-stack', 'size-4 text-emerald-700 dark:text-emerald-400')
+                        Projets CADERSA
+                    </div>
 
-            {{-- Titre --}}
-            <h1 class="mt-6 text-pretty text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-zinc-950 font-serif dark:text-zinc-50 transition-all duration-500 delay-100 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
-                {!! $this->about->project_banner_title ?:
-                    'Nos <span class="relative inline-block bg-linear-to-r from-emerald-600 via-emerald-500 to-teal-600 bg-clip-text text-transparent dark:from-emerald-400 dark:via-emerald-300 dark:to-teal-400">projets</span>' !!}
-            </h1>
+                    <h1 class="max-w-2xl text-pretty text-4xl font-semibold tracking-tight text-zinc-950 transition-all duration-500 delay-100 ease-[cubic-bezier(0.16,1,0.3,1)] dark:text-zinc-50 sm:text-5xl lg:text-6xl"
+                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+                        {!! $this->about->project_banner_title ?:
+                            'Nos <span class="relative inline-block bg-linear-to-r from-emerald-700 to-teal-600 bg-clip-text text-transparent dark:from-emerald-400 dark:to-teal-300">projets</span>' !!}
+                    </h1>
 
-            {{-- Sous‑titre --}}
-            <p class="mt-4 max-w-xl text-lg leading-relaxed text-zinc-600/90 dark:text-zinc-400 font-sans transition-all duration-500 delay-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
-                {{ $this->about->project_banner_subtitle ?: 'Découvrez l\'impact de nos actions sur le terrain au profit des communautés agricoles.' }}
-            </p>
+                    <p class="max-w-xl text-base leading-7 text-zinc-600 transition-all duration-500 delay-200 ease-[cubic-bezier(0.16,1,0.3,1)] dark:text-zinc-400 sm:text-lg sm:leading-8"
+                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+                        {{ $this->about->project_banner_subtitle ?: 'Découvrez l\'impact de nos actions sur le terrain au profit des communautés agricoles.' }}
+                    </p>
 
-            {{-- Statistiques --}}
-            <div class="mt-8 flex flex-wrap gap-5 transition-all duration-500 delay-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'">
-                @foreach ($this->stats as $label => $value)
-                    <div x-data="hoverStatsCard()" class="group relative px-4 py-3 text-center">
-                        <div x-ref="background"
-                            class="absolute inset-0 rounded-lg bg-zinc-100 transition duration-300 ease-out group-hover:bg-emerald-100/50 dark:bg-zinc-800 dark:group-hover:bg-emerald-900/20"
-                            aria-hidden="true"></div>
-                        <div class="relative z-10 flex flex-col items-center gap-0.5">
-                            <span
-                                class="text-xs font-semibold uppercase tracking-widest text-zinc-500 mix-blend-luminosity dark:text-zinc-400">{{ $label }}</span>
-                            <span class="text-xl font-bold text-zinc-900 dark:text-white">{{ $value }}</span>
+                    <div class="grid w-full max-w-xl grid-cols-3 divide-x divide-zinc-200 border-y border-zinc-200 py-3 dark:divide-zinc-800 dark:border-zinc-800"
+                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+                        @foreach ($this->stats as $label => $value)
+                            <div class="px-3 first:pl-0 sm:px-5">
+                                <span class="block text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">{{ $value }}</span>
+                                <span class="mt-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400 sm:text-[11px]">{{ $label }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <a href="#scroll-to-reference"
+                        class="group inline-flex items-center gap-3 border border-emerald-700 bg-emerald-700 px-5 py-3 text-sm font-medium text-white transition-colors hover:border-emerald-800 hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 dark:border-emerald-500 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
+                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+                        Découvrir les projets
+                        <svg class="size-4 transition-transform duration-200 group-hover:translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7 7 7 7-7" />
+                        </svg>
+                    </a>
+                </div>
+
+                <div class="w-full transition-all duration-500 delay-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:col-span-5"
+                    :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'">
+                    <div class="relative mx-auto aspect-[4/3] w-full max-w-[34rem] overflow-hidden border border-emerald-950/10 bg-[#f2f7f4] dark:border-white/10 dark:bg-zinc-900"
+                        aria-hidden="true">
+                        <div class="absolute -right-16 -top-20 size-72 rotate-12 border border-emerald-700/15 dark:border-emerald-300/15"></div>
+                        <div class="absolute -bottom-28 -left-20 size-80 -rotate-12 border border-teal-700/15 dark:border-teal-300/15"></div>
+                        <div class="absolute inset-0 opacity-40 dark:opacity-25" style="background-image: linear-gradient(to right, rgb(16 85 64 / 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgb(16 85 64 / 0.08) 1px, transparent 1px); background-size: 32px 32px;"></div>
+
+                        <svg class="absolute inset-0 h-full w-full text-emerald-800/35 dark:text-emerald-300/30" viewBox="0 0 520 400" fill="none">
+                            <path d="M96 274 205 165l76 76 137-137" stroke="currentColor" stroke-width="2" stroke-dasharray="5 8" />
+                            <path d="M96 274h109m0-109v76m76 0h137" stroke="currentColor" stroke-width="1" />
+                            <circle cx="96" cy="274" r="34" fill="#ecfdf5" stroke="#047857" stroke-opacity=".55" stroke-width="1.5" />
+                            <rect x="179" y="139" width="52" height="52" transform="rotate(45 179 139)" fill="#d1fae5" stroke="#047857" stroke-opacity=".55" stroke-width="1.5" />
+                            <circle cx="281" cy="241" r="29" fill="#ccfbf1" stroke="#0f766e" stroke-opacity=".6" stroke-width="1.5" />
+                            <path d="m418 92 34 20v40l-34 20-34-20v-40l34-20Z" fill="#047857" fill-opacity=".12" stroke="#047857" stroke-opacity=".65" stroke-width="1.5" />
+                            <circle cx="96" cy="274" r="5" fill="#047857" />
+                            <circle cx="205" cy="165" r="5" fill="#047857" />
+                            <circle cx="281" cy="241" r="5" fill="#0f766e" />
+                            <circle cx="418" cy="132" r="5" fill="#047857" />
+                        </svg>
+
+                        <div class="absolute left-5 top-5 inline-flex items-center gap-2 border border-emerald-900/10 bg-white/90 px-3 py-2 text-xs font-medium text-emerald-900 shadow-sm dark:border-white/10 dark:bg-zinc-950/90 dark:text-emerald-200">
+                            @svg('heroicon-o-map-pin', 'size-4 text-emerald-700 dark:text-emerald-400')
+                            Actions de proximité
                         </div>
-                        <div x-ref="topLeftCorner" class="absolute top-0 left-0" aria-hidden="true">
-                            <svg class="h-2.5 text-emerald-500" viewBox="0 0 11 11" fill="none">
-                                <path d="M9.5 0.5H0.5V9.5" stroke="currentColor" stroke-linecap="round" />
-                            </svg>
+
+                        <div class="absolute left-[8%] top-[62%] border border-zinc-200 bg-white/95 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950/95">
+                            <span class="block text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-400">01 · Terrain</span>
+                            <span class="mt-1 block text-xs font-medium text-zinc-800 dark:text-zinc-100">Besoins locaux</span>
                         </div>
-                        <div x-ref="bottomLeftCorner" class="absolute bottom-0 left-0" aria-hidden="true">
-                            <svg class="h-2.5 -scale-y-100 text-emerald-500" viewBox="0 0 11 11" fill="none">
-                                <path d="M9.5 0.5H0.5V9.5" stroke="currentColor" stroke-linecap="round" />
-                            </svg>
+                        <div class="absolute left-[34%] top-[31%] border border-zinc-200 bg-white/95 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950/95">
+                            <span class="block text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-400">02 · Action</span>
+                            <span class="mt-1 block text-xs font-medium text-zinc-800 dark:text-zinc-100">Solutions durables</span>
                         </div>
-                        <div x-ref="topRightCorner" class="absolute top-0 right-0" aria-hidden="true">
-                            <svg class="h-2.5 -scale-x-100 text-emerald-500" viewBox="0 0 11 11" fill="none">
-                                <path d="M9.5 0.5H0.5V9.5" stroke="currentColor" stroke-linecap="round" />
-                            </svg>
+                        <div class="absolute right-[6%] top-[12%] border border-zinc-200 bg-white/95 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950/95">
+                            <span class="block text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-400">03 · Impact</span>
+                            <span class="mt-1 block text-xs font-medium text-zinc-800 dark:text-zinc-100">Résultats partagés</span>
                         </div>
-                        <div x-ref="bottomRightCorner" class="absolute right-0 bottom-0" aria-hidden="true">
-                            <svg class="h-2.5 -scale-x-100 -scale-y-100 text-emerald-500" viewBox="0 0 11 11"
-                                fill="none">
-                                <path d="M9.5 0.5H0.5V9.5" stroke="currentColor" stroke-linecap="round" />
-                            </svg>
+
+                        <div class="absolute bottom-5 right-5 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-800 dark:text-emerald-300 sm:bottom-6 sm:right-6">
+                            <span class="size-2 bg-emerald-600 dark:bg-emerald-400"></span>
+                            CADERSA · Projets
                         </div>
                     </div>
-                @endforeach
+                </div>
             </div>
         </div>
     </section>

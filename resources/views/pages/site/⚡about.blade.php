@@ -69,7 +69,7 @@ new #[Layout('layouts::main')] class extends Component {
                     <a href="{{ route('projects.index') }}" wire:navigate
                         class="group relative inline-flex h-14 items-center justify-center border border-emerald-600 bg-emerald-600 px-8 font-semibold text-white transition-all duration-300 hover:bg-emerald-700 hover:border-emerald-700 active:scale-[0.97] text-lg">
                         <span class="flex items-center gap-2.5">
-                            Découvrir mes projets
+                            Découvrir nos projets
                             <svg class="h-5 w-5 transition-transform group-hover:translate-x-1.5" fill="none"
                                 stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -80,7 +80,7 @@ new #[Layout('layouts::main')] class extends Component {
                     <a href="{{ route('contact') }}" wire:navigate
                         class="group relative inline-flex h-14 items-center justify-center border border-white/30 bg-white/10 backdrop-blur-sm px-8 font-semibold text-white transition-all duration-300 hover:bg-white/20 active:scale-[0.97] text-lg">
                         <span class="flex items-center gap-2.5">
-                            Me contacter
+                            Nous contacter
                             <svg class="h-5 w-5 transition-transform group-hover:translate-x-1.5" fill="none"
                                 stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -158,7 +158,7 @@ new #[Layout('layouts::main')] class extends Component {
                                 <li x-ref="social_3" class="group relative flex flex-col items-center">
                                     <a href="{{ $this->settings->x_url }}" target="_blank" rel="noopener"
                                         class="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white/80 backdrop-blur-sm transition-all duration-300 hover:bg-black hover:text-white hover:shadow-lg hover:shadow-black/25 dark:bg-white/5 dark:hover:bg-white dark:hover:text-black"
-                                        aria-label="X (Twitter)">
+                                        aria-label="X">
                                         <svg fill="currentColor" viewBox="0 0 24 24" class="h-5 w-5">
                                             <path
                                                 d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -170,7 +170,7 @@ new #[Layout('layouts::main')] class extends Component {
                                             stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                         </svg>
-                                        <span class="mt-0.5 text-xs font-medium text-white/70">X (Twitter)</span>
+                                        <span class="mt-0.5 text-xs font-medium text-white/70">X</span>
                                     </div>
                                 </li>
                             @endif
@@ -248,6 +248,7 @@ new #[Layout('layouts::main')] class extends Component {
             </div>
         </div>
     </section>
+
     {{-- ========== À PROPOS ========== --}}
     <section id="about" x-cloak class="relative overflow-hidden bg-white dark:bg-zinc-950 py-24">
         <div class="pointer-events-none absolute inset-0">
@@ -257,24 +258,18 @@ new #[Layout('layouts::main')] class extends Component {
             </div>
         </div>
 
-        <div x-data="aboutQuoteReveal" class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div x-data="aboutQuoteReveal" class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-24">
             {{-- Bloc principal --}}
             <div class="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16 items-center mb-24">
                 {{-- Texte --}}
                 <div x-cloak class="max-w-5xl" x-data="cspState" x-intersect="shown = true">
-                    <h2 class="mt-6 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-zinc-900 dark:text-white transition-all duration-300 delay-100 ease-out"
-                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
-                        {{ $this->about->hero_title }}
-                    </h2>
-
                     <div class="mt-5 prose prose-lg prose-zinc dark:prose-invert max-w-none transition-all duration-300 delay-200 ease-out"
                         :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
                         @php $aboutBlocks = $this->about->aboutBlocks(); @endphp
                         @if (!empty($aboutBlocks))
                             @foreach ($aboutBlocks as $block)
                                 @if (!empty($block['title']))
-                                    {{-- <h3>{{ $block['title'] }}</h3> --}}
-                                    <h2 class="mt-6 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-zinc-900 dark:text-white transition-all duration-300 delay-100 ease-out"
+                                    <h2 class="mt-4 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-zinc-900 dark:text-white transition-all duration-300 delay-100 ease-out"
                                         :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
                                         {{ $block['title'] }}
                                     </h2>
@@ -314,7 +309,10 @@ new #[Layout('layouts::main')] class extends Component {
             </div>
 
             {{-- Vision --}}
-            @php $visionBlocks = $this->about->visionBlocks(); @endphp
+            @php
+                $visionBlocks = $this->about->visionBlocks();
+                $visionTitle = $visionBlocks[0]['title'] ?? 'Ma vision';
+            @endphp
             <div x-cloak x-data="cspState" x-intersect="shown = true"
                 class="mt-20 grid gap-12 lg:grid-cols-2 lg:items-center overflow-hidden">
                 <div class="relative order-2 lg:order-1 transition-all duration-1200 ease-out delay-100"
@@ -338,13 +336,15 @@ new #[Layout('layouts::main')] class extends Component {
                                     d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                             </svg>
                         </div>
-                        <h3 class="text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">Ma vision</h3>
+                        <h3 class="text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                            {{ $visionTitle }}</h3>
                     </div>
                     <div class="prose prose-lg prose-zinc dark:prose-invert max-w-none">
                         @if (!empty($visionBlocks))
                             @foreach ($visionBlocks as $block)
                                 @if (!empty($block['title']))
-                                    <h4>{{ $block['title'] }}</h4>
+                                    {{-- On peut garder ou supprimer ce h4, selon le besoin --}}
+                                    {{-- <h4>{{ $block['title'] }}</h4> --}}
                                 @endif
                                 @if (!empty($block['description']))
                                     @if (is_array($block['description']) && isset($block['description']['type']))
@@ -354,18 +354,16 @@ new #[Layout('layouts::main')] class extends Component {
                                     @endif
                                 @endif
                             @endforeach
-                        @else
-                            <p>CADERSA ASBL œuvre avec les communautés pour améliorer durablement les conditions de
-                                vie en milieu rural et renforcer la sécurité alimentaire.</p>
-                            <p>Nos actions associent les savoirs locaux, l’accompagnement de proximité et des
-                                solutions adaptées aux réalités de chaque territoire.</p>
                         @endif
                     </div>
                 </div>
             </div>
 
             {{-- Mission --}}
-            @php $missionBlocks = $this->about->missionBlocks(); @endphp
+            @php
+                $missionBlocks = $this->about->missionBlocks();
+                $missionTitle = $missionBlocks[0]['title'] ?? 'Ma mission';
+            @endphp
             <div x-cloak x-data="cspState" x-intersect="shown = true"
                 class="mt-32 grid gap-12 lg:grid-cols-2 lg:items-center overflow-hidden">
                 <div class="order-1 space-y-6 lg:pr-10 transition-all duration-1200 ease-out delay-100"
@@ -378,13 +376,14 @@ new #[Layout('layouts::main')] class extends Component {
                                     d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                         </div>
-                        <h3 class="text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">Ma mission</h3>
+                        <h3 class="text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                            {{ $missionTitle }}</h3>
                     </div>
                     <div class="prose prose-lg prose-zinc dark:prose-invert max-w-none">
                         @if (!empty($missionBlocks))
                             @foreach ($missionBlocks as $block)
                                 @if (!empty($block['title']))
-                                    <h4>{{ $block['title'] }}</h4>
+                                    {{-- <h4>{{ $block['title'] }}</h4> --}}
                                 @endif
                                 @if (!empty($block['description']))
                                     @if (is_array($block['description']) && isset($block['description']['type']))
@@ -394,17 +393,12 @@ new #[Layout('layouts::main')] class extends Component {
                                     @endif
                                 @endif
                             @endforeach
-                        @else
-                            <p>Notre mission est d’accompagner les communautés rurales dans l’amélioration de la
-                                production agricole, de la nutrition et de l’accès aux services essentiels.</p>
-                            <p>Nous partageons des ressources et proposons des formations pratiques pour renforcer
-                                les capacités des producteurs, des familles et des organisations locales.</p>
                         @endif
                     </div>
                     <div class="mt-10 flex flex-col sm:flex-row gap-4">
                         <a href="{{ route('projects.index') }}" wire:navigate
                             class="inline-flex h-14 items-center justify-center border-2 border-emerald-500 bg-emerald-500 px-8 font-semibold text-white transition hover:bg-emerald-600 active:scale-[0.97]">
-                            Découvrir nos projets
+                            Voir nos projets
                         </a>
                         <a href="{{ route('contact') }}" wire:navigate
                             class="inline-flex h-14 items-center justify-center border border-zinc-300 dark:border-zinc-600 px-8 font-semibold text-zinc-900 dark:text-white transition hover:bg-zinc-100 dark:hover:bg-zinc-800 active:scale-[0.97]">

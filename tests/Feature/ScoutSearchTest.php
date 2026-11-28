@@ -2,6 +2,7 @@
 
 use App\Models\Formation;
 use App\Models\Post;
+use App\Models\PostCategory;
 use App\Models\Project;
 
 use function Pest\Laravel\get;
@@ -29,15 +30,31 @@ it('searches active projects through Scout', function (): void {
 });
 
 it('searches published posts through Scout', function (): void {
+    $category = PostCategory::create([
+        'nom' => 'Actualités',
+        'slug' => 'actualites',
+        'description' => 'Actualités CADERSA',
+        'color' => '#10b981',
+        'metadata' => [],
+        'ordre' => 1,
+        'est_active' => true,
+        'est_visible_dans_menu' => true,
+        'meta_title' => 'Actualités',
+        'meta_description' => 'Articles de la catégorie actualités',
+        'meta_keywords' => ['actualité'],
+    ]);
+
     $matchingPost = Post::factory()->published()->create([
         'title' => 'Guide pratique de l\'agroécologie',
         'content' => 'Les techniques agroécologiques améliorent les sols.',
     ]);
+    $matchingPost->categories()->attach($category->id);
 
     $otherPost = Post::factory()->published()->create([
         'title' => 'Actualités de la communauté',
         'content' => 'Les dernières nouvelles de notre réseau.',
     ]);
+    $otherPost->categories()->attach($category->id);
 
     get('/posts?q=agroécologie')
         ->assertOk()
