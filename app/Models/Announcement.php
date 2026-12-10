@@ -26,6 +26,12 @@ class Announcement extends Model
 
     protected $table = 'announcements';
 
+    protected $attributes = [
+        'target_audience' => 'all',
+        'type' => 'info',
+        'is_active' => true,
+    ];
+
     protected $fillable = [
         'target_audience',
         'type',

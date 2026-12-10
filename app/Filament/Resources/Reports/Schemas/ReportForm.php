@@ -101,10 +101,18 @@ class ReportForm
                                 'application/vnd.ms-excel',
                                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                             ])
-                            ->maxSize(51200)
+                            ->maxSize(10240)
+                            ->uploadingMessage('Téléversement du rapport en cours…')
+                            ->validationMessages([
+                                'required' => 'Sélectionnez le fichier du rapport avant de l’enregistrer.',
+                                'max' => 'Le fichier dépasse la limite de 10 Mo. Réduisez sa taille puis réessayez.',
+                                'mimetypes' => 'Format refusé. Formats acceptés : PDF, Word (.doc, .docx) et Excel (.xls, .xlsx).',
+                                'mimes' => 'Format refusé. Formats acceptés : PDF, Word (.doc, .docx) et Excel (.xls, .xlsx).',
+                                'uploaded' => 'Le transfert du fichier a échoué. Vérifiez votre connexion et réessayez avec un fichier de moins de 10 Mo.',
+                            ])
                             ->storeFileNamesIn('original_filename')
                             ->required(fn (?Report $record): bool => $record === null)
-                            ->helperText('PDF, Word ou Excel · 50 Mo maximum. Sur un rapport existant, retirez le fichier et enregistrez pour le supprimer définitivement sans supprimer le rapport.')
+                            ->helperText('PDF, Word (.doc, .docx) ou Excel (.xls, .xlsx) · 10 Mo maximum par fichier. Envoyez les rapports séparément. Sur un rapport existant, retirez le fichier puis enregistrez pour le supprimer sans supprimer le rapport.')
                             ->columnSpanFull(),
                     ]),
             ]);
